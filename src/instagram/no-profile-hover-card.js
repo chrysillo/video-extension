@@ -14,10 +14,45 @@
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return null;
     const parts = url.pathname.split('/').filter(Boolean);
-    return parts.length === 1 && !NOT_PROFILES.has(parts[0]) ? link : null;
+    if (parts.length === 1 && !NOT_PROFILES.has(parts[0])) return link;
+    // A ringed avatar links to the account's story instead of its profile.
+    if (parts.length === 2 && parts[0] === 'stories' && parts[1] !== 'highlights') return link;
+    return null;
   };
 
-  const profileLinkOf = (node) => (node instanceof Element ? isProfileLink(node) : null);
+  // Avatars aren't always links: one with a story ring is often a plain
+  // button holding a canvas and the picture. Anything small with no text
+  // that holds a profile picture counts.
+  const isAvatar = (el) =>
+    el.querySelector('img[alt*="profile picture" i]') &&
+    !el.textContent.trim() &&
+    el.querySelectorAll('*').length <= 20;
+
+  const avatarOf = (node) => {
+    let found = null;
+    for (let el = node, i = 0; el instanceof Element && i < 6; el = el.parentElement, i++) {
+      if (el.matches('img[alt*="profile picture" i]') || isAvatar(el)) found = el;
+      else if (found) break;
+    }
+    return found;
+  };
+
+  // In comments the hover card hangs off a small wrapper around the name
+  // (or avatar), not the link itself, so hovering the wrapper's padding
+  // still opened it. A wrapper counts if it holds a profile link and no
+  // other text than the link's.
+  const wrappedProfileLink = (el) => {
+    if (el.querySelectorAll('*').length > 20) return null;
+    for (const a of el.querySelectorAll('a[href]')) {
+      if (isProfileLink(a) === a && el.textContent.trim() === a.textContent.trim()) return a;
+    }
+    return null;
+  };
+
+  const profileLinkOf = (node) => {
+    if (!(node instanceof Element)) return null;
+    return isProfileLink(node) || wrappedProfileLink(node) || avatarOf(node);
+  };
 
   // React works out "mouse entered X" mostly from the "out" event of the
   // element the mouse left, whose relatedTarget is X, so those have to be
@@ -31,6 +66,7 @@
 
   const stop = (e, link) => {
     stripTitles(link);
+    if (e.target instanceof Element) e.target.removeAttribute('title');
     e.stopImmediatePropagation();
   };
 
