@@ -26,3 +26,4 @@ Each file lists everything the extension is supposed to do on one site.
 | Double-click doesn't like a post | | ✓ | | |
 | Like count can't be clicked | | ✓ | | |
 | No profile card on hovering account names | | ✓ | | |
+| Block an account from a feed post's ⋯ menu | | ✓ | | |

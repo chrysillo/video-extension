@@ -57,3 +57,27 @@ These work the same way as on [Facebook](facebook.md):
 - Hovering over an account name doesn't pop up the profile preview card, and doesn't show a tooltip.
 - Clicking the name still opens the profile.
 - Links that aren't to an account, such as posts, Reels, Explore and messages, are left alone.
+
+## Playback bar
+
+- Videos at least 200 px wide get a bar along the bottom: elapsed time, a seek bar, the length, and a speed button.
+- The bar shows while the pointer is over the video or the bar, and while the video is paused. It hides where something else covers it, and on videos less than half visible.
+- Dragging the seek bar jumps the video to that point.
+- The speed button cycles 1×, 1.25×, 1.5×, 1.75×, 2×. If Instagram resets the speed, the chosen one is put back, until the player loads a different video.
+- The bar leaves room at the right for Instagram's mute button.
+- Presses on the bar never reach Instagram.
+
+## Nothing over photos
+
+- The empty layer Instagram puts over post photos is removed, so the image itself can be right-clicked, saved or dragged.
+
+## Mobile layout: no top bar, tab bar or messages button
+
+- When the window is 767 px wide or narrower, the top bar (logo, notifications, messages), the bottom tab bar and the messages button are hidden.
+- They come back when the window is widened.
+
+## Block from the feed
+
+- The ⋯ menu on a feed post gets a "Block" item, below "Report".
+- Choosing it asks for confirmation, then blocks the account through Instagram's own web API (the same as blocking from the profile page) and hides that account's posts already on the page.
+- If the block fails, an alert says so and nothing is hidden.

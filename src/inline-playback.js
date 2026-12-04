@@ -32,7 +32,20 @@
     return r.width * r.height;
   };
 
+  // Instagram's mute button is a plain div with no role. Spot it by the
+  // speaker icon inside it: a small element holding an audio icon.
+  const AUDIO_ICON = 'svg[aria-label*="audio" i], svg[aria-label*="mute" i], svg[aria-label*="sound" i], svg[aria-label*="volume" i]';
+
+  const isAudioControl = (target, video) => {
+    for (let el = target; el && !el.contains(video); el = el.parentElement) {
+      if (area(el) >= area(video) * CONTROL_MAX_AREA_RATIO) return false;
+      if (el.matches(AUDIO_ICON) || el.querySelector(AUDIO_ICON)) return true;
+    }
+    return false;
+  };
+
   const isPlayerControl = (target, video) => {
+    if (isAudioControl(target, video)) return true;
     const control = target.closest('button, [role="button"], a[href], input, textarea');
     if (!control || control.contains(video)) return false;
     return area(control) < area(video) * CONTROL_MAX_AREA_RATIO;
@@ -49,6 +62,8 @@
 
   window.addEventListener('click', (e) => {
     if (!isHomeFeed() || e.button !== 0) return;
+    // Our own playback bar now sits inside the player.
+    if (e.composedPath().some((el) => NoVideoLoop.isPlaybackBar?.(el))) return;
     const video = findVideoUnder(e.target, e.clientX, e.clientY);
     if (!video || isPlayerControl(e.target, video)) return;
     e.preventDefault();

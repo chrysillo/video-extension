@@ -1,0 +1,8 @@
+/* On narrow (mobile) layouts, hide the top bar, the bottom tab bar and the
+   messages button. mobile-chrome.js marks the bars. */
+@media (max-width: 767px) {
+  [data-nvl-mobile-bar],
+  a[href="/direct/inbox/"] {
+    display: none !important;
+  }
+}

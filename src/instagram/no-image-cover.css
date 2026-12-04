@@ -1,0 +1,6 @@
+/* Instagram lays an empty div over every post photo so it can't be
+   right-clicked or dragged. Remove it so the image itself is on top. */
+div._aagw,
+main div:has(> img) + div:empty {
+  display: none !important;
+}
