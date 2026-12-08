@@ -34,6 +34,14 @@ These work the same way as on [Facebook](facebook.md):
 - Videos fit inside the post's frame instead of being cropped to fill it.
 - Empty space around the video is filled with orange (`#f86d03`).
 
+## Space bar plays and pauses
+
+- The space bar plays or pauses the video on screen instead of moving to the next post or Reel.
+- The target is the playing video if one is visible, otherwise the most visible video.
+- If no video is visible, the space bar works as normal.
+- Typing in a text box (comments, search, messages) is left alone, as are Ctrl, Cmd and Alt combinations.
+- Holding the space bar toggles only once.
+
 ## Double-click doesn't like
 
 - Double-clicking a post's photo or video doesn't like the post.
@@ -60,10 +68,11 @@ These work the same way as on [Facebook](facebook.md):
 
 ## Playback bar
 
-- Videos at least 200 px wide get a bar along the bottom: elapsed time, a seek bar, the length, and a speed button.
+- Videos at least 200 px wide get a bar along the bottom: elapsed time, a seek bar, the length, a speed button, and a full-video button.
 - The bar shows while the pointer is over the video or the bar, and while the video is paused. It hides where something else covers it, and on videos less than half visible.
 - Dragging the seek bar jumps the video to that point.
 - The speed button cycles 1×, 1.25×, 1.5×, 1.75×, 2×. If Instagram resets the speed, the chosen one is put back, until the player loads a different video.
+- The full-video button does what clicking the video did before in-place playback: Instagram opens the video in its own viewer.
 - The bar leaves room at the right for Instagram's mute button.
 - Presses on the bar never reach Instagram.
 
@@ -78,6 +87,6 @@ These work the same way as on [Facebook](facebook.md):
 
 ## Block from the feed
 
-- The ⋯ menu on a feed post gets a "Block" item, below "Report".
-- Choosing it asks for confirmation, then blocks the account through Instagram's own web API (the same as blocking from the profile page) and hides that account's posts already on the page.
-- If the block fails, an alert says so and nothing is hidden.
+- The ⋯ menu on a feed post gets a "Block" item, below "Not interested" (or below "Report" when that item is missing).
+- Choosing it asks for confirmation, then blocks the account through Instagram's own web API (the same as blocking from the profile page) and covers that account's posts on the page with a dark "Blocked <name>" overlay. Posts stay in place so the feed's layout isn't disturbed.
+- If the block fails, an alert says so and nothing is covered.

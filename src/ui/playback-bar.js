@@ -1,5 +1,6 @@
 // A playback bar along the bottom of each video: elapsed time, a seek bar,
-// the length, and a button that cycles the playback speed. It shows while
+// the length, a button that cycles the playback speed, and a button that
+// does what a plain click on the video would have (opens Instagram's viewer). It shows while
 // the pointer is over the video or the bar, and while the video is paused.
 (() => {
   'use strict';
@@ -44,8 +45,16 @@
       font-weight: 600;
       border-radius: 4px;
     }
+    .full {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .full svg { width: 16px; height: 16px; }
     button:focus-visible { outline: 2px solid #fff; }
   `);
+
+  const FULL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
   const formatTime = (s) => {
     if (!Number.isFinite(s)) return '0:00';
@@ -86,7 +95,13 @@
     const speed = document.createElement('button');
     speed.type = 'button';
     speed.title = 'Playback speed';
-    bar.append(elapsed, seek, total, speed);
+    const full = document.createElement('button');
+    full.type = 'button';
+    full.className = 'full';
+    full.title = 'Open full video';
+    full.setAttribute('aria-label', 'Open full video');
+    full.innerHTML = FULL_ICON;
+    bar.append(elapsed, seek, total, speed, full);
     root.append(bar);
     hosts.add(host);
     stopAtHost(host);
@@ -102,6 +117,27 @@
       chosenSpeeds.set(video, next);
       video.playbackRate = next;
       update();
+    });
+
+    // Click the middle of the video the way the site sees a normal click,
+    // letting it through the in-place playback so the site opens its viewer.
+    full.addEventListener('click', () => {
+      const r = video.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const target = document.elementFromPoint(x, y);
+      if (!target) return;
+      const init = { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button: 0 };
+      NoVideoLoop.passNextClick = true;
+      try {
+        target.dispatchEvent(new PointerEvent('pointerdown', init));
+        target.dispatchEvent(new MouseEvent('mousedown', init));
+        target.dispatchEvent(new PointerEvent('pointerup', init));
+        target.dispatchEvent(new MouseEvent('mouseup', init));
+        target.dispatchEvent(new MouseEvent('click', init));
+      } finally {
+        NoVideoLoop.passNextClick = false;
+      }
     });
 
     const update = () => {
@@ -133,8 +169,12 @@
     const width = rect.width - MARGIN - RIGHT_GAP;
     const top = rect.bottom - MARGIN - BAR_HEIGHT;
     const midY = top + BAR_HEIGHT / 2;
-    const covered = [left + 4, left + width / 2, left + width - 4]
-      .some((x) => !hosts.has(document.elementFromPoint(x, midY)) && isCoveredAt(video, x, midY));
+    // A dialog the video isn't in (Instagram's post viewer) sits over the
+    // feed, so the feed's bars hide while it is open.
+    const dialog = [...document.querySelectorAll('[role="dialog"]')]
+      .find((d) => d.getBoundingClientRect().width > 0);
+    const covered = (dialog && !dialog.contains(video)) ||
+      [left + 4, left + width / 2, left + width - 4].some((x) => isCoveredAt(video, x, midY));
     if (covered) {
       if (entry) entry.host.style.display = 'none';
       return;

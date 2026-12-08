@@ -61,7 +61,7 @@
   };
 
   window.addEventListener('click', (e) => {
-    if (!isHomeFeed() || e.button !== 0) return;
+    if (!isHomeFeed() || e.button !== 0 || NoVideoLoop.passNextClick) return;
     // Our own playback bar now sits inside the player.
     if (e.composedPath().some((el) => NoVideoLoop.isPlaybackBar?.(el))) return;
     const video = findVideoUnder(e.target, e.clientX, e.clientY);

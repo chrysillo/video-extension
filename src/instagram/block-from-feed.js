@@ -160,10 +160,30 @@
     return null;
   };
 
+  // Covers a blocked account's posts with an overlay instead of removing
+  // them, so the feed's own layout is left alone. It's a stylesheet rule
+  // matched on content rather than anything added to the post, because the
+  // feed reuses post nodes as you scroll.
+  let coverSheet = null;
+  const blocked = new Set();
   const hidePostsBy = (username) => {
-    for (const post of document.querySelectorAll('article')) {
-      if (authorOf(post) === username) post.style.setProperty('display', 'none', 'important');
+    blocked.add(username);
+    if (!coverSheet) {
+      coverSheet = document.createElement('style');
+      coverSheet.setAttribute('data-nvl-blocked', '');
+      document.head.appendChild(coverSheet);
     }
+    coverSheet.textContent = [...blocked].map((name) => {
+      const post = `article:has(a[href="/${CSS.escape(name)}/"])`;
+      return `${post} { position: relative !important; }
+${post}::after {
+  content: ${JSON.stringify(`Blocked ${name}`)};
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / 0.85); color: #fff; font-weight: 600;
+  pointer-events: auto;
+}`;
+    }).join('\n');
   };
 
   const isVisible = (el) => {
@@ -211,7 +231,10 @@
     const item = model.cloneNode(true);
     item.setAttribute(ITEM_MARK, '');
     labelOf(item).textContent = 'Block';
-    model.after(item);
+    // Under "Not interested" when the menu has it, otherwise under "Report".
+    let anchor = itemNamed(list, 'Not interested');
+    while (anchor && anchor.parentElement !== list) anchor = anchor.parentElement;
+    (anchor || model).after(item);
 
     item.addEventListener('click', async (e) => {
       e.preventDefault();
