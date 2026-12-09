@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const { visibleRect, requestPlay } = NoVideoLoop;
+  const { visibleRect, togglePlayback } = NoVideoLoop;
 
   const isTyping = (target) =>
     target instanceof Element &&
@@ -12,10 +12,7 @@
 
   const visibleArea = (video) => {
     const r = visibleRect(video);
-    if (!r) return 0;
-    const width = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
-    const height = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-    return width > 0 && height > 0 ? width * height : 0;
+    return r ? r.width * r.height : 0;
   };
 
   // The playing video if one is on screen, otherwise the most visible one.
@@ -32,16 +29,6 @@
       }
     }
     return best;
-  };
-
-  const togglePlayback = (video) => {
-    if (!video.paused) {
-      video.pause();
-      return;
-    }
-    if (video.duration - video.currentTime < 0.5) video.currentTime = 0;
-    requestPlay(video);
-    video.play().catch(() => {});
   };
 
   const isSpace = (e) => e.key === ' ' || e.code === 'Space';

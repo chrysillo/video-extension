@@ -1,5 +1,5 @@
 /* Instagram crops videos to fill the post's frame. Fit the whole video
-   inside the frame instead, with black bars where it doesn't fill it. */
+   inside the frame instead, with orange filling the space where it doesn't fill it. */
 video {
   object-fit: contain !important;
   background-color: #f86d03 !important;

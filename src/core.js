@@ -200,7 +200,23 @@ const NoVideoLoop = (() => {
     return false;
   };
 
+  // Starting playback this close to the end restarts the video.
+  const RESTART_MARGIN_SECONDS = 0.5;
+
+  // Pause a playing video, or play a paused one at the user's request.
+  const togglePlayback = (media) => {
+    if (!media.paused) {
+      media.pause();
+      return;
+    }
+    if (media.duration - media.currentTime < RESTART_MARGIN_SECONDS) media.currentTime = 0;
+    requestPlay(media);
+    media.play().catch(() => {});
+  };
+
   return {
+    RESTART_MARGIN_SECONDS,
+    togglePlayback,
     isMedia,
     onMediaEvent,
     addPlayGuard,

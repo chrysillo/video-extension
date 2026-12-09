@@ -27,3 +27,7 @@ Each file lists everything the extension is supposed to do on one site.
 | Like count can't be clicked | | ✓ | | |
 | No profile card on hovering account names | | ✓ | | |
 | Block an account from a feed post's ⋯ menu | | ✓ | | |
+
+## Tests
+
+Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing and like-count matching.

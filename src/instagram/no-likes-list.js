@@ -53,6 +53,8 @@
     window.addEventListener(type, block, true);
   }
 
+  Object.assign(NoVideoLoop, { LIKES_TEXT, BARE_COUNT });
+
   // Show the normal arrow over the count rather than the pointing hand.
   window.addEventListener('mouseover', (e) => {
     if (!(e.target instanceof Element) || !isLikeCount(e.target)) return;

@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const { pointIsOver } = NoVideoLoop;
+  const { pointIsOver, togglePlayback } = NoVideoLoop;
 
   // A clickable element covering less than this share of the video is
   // treated as one of the player's own buttons and left alone.
@@ -49,15 +49,6 @@
     const control = target.closest('button, [role="button"], a[href], input, textarea');
     if (!control || control.contains(video)) return false;
     return area(control) < area(video) * CONTROL_MAX_AREA_RATIO;
-  };
-
-  const togglePlayback = (video) => {
-    if (!video.paused) {
-      video.pause();
-      return;
-    }
-    if (video.duration - video.currentTime < 0.5) video.currentTime = 0;
-    video.play().catch(() => {});
   };
 
   window.addEventListener('click', (e) => {

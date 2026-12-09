@@ -1,11 +1,12 @@
 // A playback bar along the bottom of each video: elapsed time, a seek bar,
 // the length, a button that cycles the playback speed, and a button that
-// does what a plain click on the video would have (opens Instagram's viewer). It shows while
-// the pointer is over the video or the bar, and while the video is paused.
+// does what a plain click on the video would have (opens Instagram's
+// viewer). It shows while the pointer is over the video or the bar, and
+// while the video is paused.
 (() => {
   'use strict';
 
-  const { watchVideos, visibleShare, isCoveredAt, pointIsOver, onMediaEvent } = NoVideoLoop;
+  const { watchVideos, visibleShare, isCoveredAt, pointIsOver, onMediaEvent, createIcon } = NoVideoLoop;
 
   const BAR_HEIGHT = 32;
   const MARGIN = 8;
@@ -50,11 +51,19 @@
       display: flex;
       align-items: center;
     }
-    .full svg { width: 16px; height: 16px; }
+    .full svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
     button:focus-visible { outline: 2px solid #fff; }
   `);
 
-  const FULL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const FULL_ICON = ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'];
 
   const formatTime = (s) => {
     if (!Number.isFinite(s)) return '0:00';
@@ -66,8 +75,14 @@
   const hosts = new WeakSet();
   // video -> { host, update }
   const bars = new Map();
-  // video -> speed the user chose, put back if the site resets it.
+  // Post (or video) -> speed the user chose, put back if the site resets it.
+  // Keyed by the post so every slide of a carousel keeps the speed.
   const chosenSpeeds = new WeakMap();
+  const speedKey = (video) => video.closest('article, [role="dialog"]') ?? video;
+  const applyChosenSpeed = (video) => {
+    const chosen = chosenSpeeds.get(speedKey(video));
+    if (chosen && video.playbackRate !== chosen) video.playbackRate = chosen;
+  };
 
   let pointer = { x: -1, y: -1 };
   window.addEventListener('pointermove', (e) => {
@@ -100,7 +115,7 @@
     full.className = 'full';
     full.title = 'Open full video';
     full.setAttribute('aria-label', 'Open full video');
-    full.innerHTML = FULL_ICON;
+    full.append(createIcon(FULL_ICON));
     bar.append(elapsed, seek, total, speed, full);
     root.append(bar);
     hosts.add(host);
@@ -114,7 +129,7 @@
     });
     speed.addEventListener('click', () => {
       const next = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length] ?? 1;
-      chosenSpeeds.set(video, next);
+      chosenSpeeds.set(speedKey(video), next);
       video.playbackRate = next;
       update();
     });
@@ -200,11 +215,7 @@
   const scheduleRender = watchVideos({ render, forget });
   window.addEventListener('pointermove', scheduleRender, { capture: true, passive: true });
   onMediaEvent('timeupdate', (video) => bars.get(video)?.update());
-  onMediaEvent('ratechange', (video) => {
-    const chosen = chosenSpeeds.get(video);
-    if (chosen && video.playbackRate !== chosen) video.playbackRate = chosen;
-  });
-  onMediaEvent('loadstart', (video) => chosenSpeeds.delete(video));
+  for (const type of ['ratechange', 'loadedmetadata', 'play']) onMediaEvent(type, applyChosenSpeed);
 
   // Keep presses on the bar from the site (a click can open the post or
   // pause a Reel). Stopped at the bar's host on the way back up, after the

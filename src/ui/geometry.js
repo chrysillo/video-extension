@@ -28,7 +28,9 @@
   // True if the element paints a solid background over its box.
   const isOpaque = (el) => {
     const style = getComputedStyle(el);
-    if (style.backgroundImage !== 'none') return true;
+    // A picture hides what's behind it; a gradient is the see-through shade
+    // players put under their captions (Instagram's Reels do).
+    if (/url\(/.test(style.backgroundImage)) return true;
     // Computed colours come back as "rgb(r, g, b)" or "rgba(r, g, b, a)".
     const [, , , alpha = 1] = (style.backgroundColor.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
     return alpha >= 0.9;

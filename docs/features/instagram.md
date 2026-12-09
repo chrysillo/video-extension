@@ -40,6 +40,7 @@ These work the same way as on [Facebook](facebook.md):
 - The target is the playing video if one is visible, otherwise the most visible video.
 - If no video is visible, the space bar works as normal.
 - Typing in a text box (comments, search, messages) is left alone, as are Ctrl, Cmd and Alt combinations.
+- A focused button or link (Like, Follow) doesn't get the space bar: pausing the video comes first.
 - Holding the space bar toggles only once.
 
 ## Double-click doesn't like

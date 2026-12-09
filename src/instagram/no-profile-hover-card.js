@@ -3,21 +3,13 @@
 (() => {
   'use strict';
 
-  // First path segments that aren't account names.
-  const NOT_PROFILES = new Set([
-    'explore', 'reels', 'reel', 'p', 'stories', 'direct', 'accounts', 'tv', 'about', 'legal', 'web',
-  ]);
+  const { usernameOfLink, storyOwnerOfLink } = NoVideoLoop;
 
+  // A ringed avatar links to the account's story instead of its profile.
   const isProfileLink = (el) => {
     const link = el.closest('a[href]');
     if (!link) return null;
-    const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin) return null;
-    const parts = url.pathname.split('/').filter(Boolean);
-    if (parts.length === 1 && !NOT_PROFILES.has(parts[0])) return link;
-    // A ringed avatar links to the account's story instead of its profile.
-    if (parts.length === 2 && parts[0] === 'stories' && parts[1] !== 'highlights') return link;
-    return null;
+    return usernameOfLink(link) || storyOwnerOfLink(link) ? link : null;
   };
 
   // Avatars aren't always links: one with a story ring is often a plain
@@ -88,9 +80,18 @@
     }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
 
+  // Move events fire constantly over the same element, so reuse the answer
+  // the last "over" or "enter" event worked out for it.
+  let last = { target: null, link: null };
+  const linkUnder = (e, isMove) => {
+    if (!isMove || e.target !== last.target) last = { target: e.target, link: profileLinkOf(e.target) };
+    return last.link;
+  };
+
   for (const type of ['mouseover', 'pointerover', 'mouseenter', 'pointerenter', 'mousemove', 'pointermove']) {
+    const isMove = type.endsWith('move');
     window.addEventListener(type, (e) => {
-      const link = profileLinkOf(e.target);
+      const link = linkUnder(e, isMove);
       if (link) stop(e, link);
     }, true);
   }

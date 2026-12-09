@@ -3,10 +3,8 @@
 (() => {
   'use strict';
 
-  const { onMediaEvent, setAllowed, requestPlay } = NoVideoLoop;
+  const { onMediaEvent, setAllowed, requestPlay, RESTART_MARGIN_SECONDS } = NoVideoLoop;
 
-  // Starting to loop this close to the end restarts the video.
-  const RESTART_MARGIN_SECONDS = 0.5;
   // Loading that starts this soon after the loop is switched on is the
   // player fetching the video the user asked for, not a new video.
   const START_GRACE_MS = 3000;

@@ -10,6 +10,16 @@
   // every so often too.
   const REFRESH_INTERVAL_MS = 500;
 
+  // One overlay failing on a video mustn't stop the others drawing. The
+  // error still shows in the console.
+  const safely = (fn, video) => {
+    try {
+      fn(video);
+    } catch (err) {
+      reportError(err);
+    }
+  };
+
   // Returns a function that asks for a render on the next frame.
   const watchVideos = ({ render, forget }) => {
     const known = new Set();
@@ -20,11 +30,11 @@
       for (const video of known) {
         if (video.isConnected) continue;
         known.delete(video);
-        forget(video);
+        safely(forget, video);
       }
       for (const video of document.querySelectorAll('video')) {
         known.add(video);
-        render(video);
+        safely(render, video);
       }
     };
 

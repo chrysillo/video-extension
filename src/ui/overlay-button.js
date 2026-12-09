@@ -98,5 +98,5 @@
     }, true);
   }
 
-  Object.assign(NoVideoLoop, { createOverlayButton, isOverlayButton });
+  Object.assign(NoVideoLoop, { createIcon, createOverlayButton, isOverlayButton });
 })();

@@ -11,17 +11,7 @@
   const APP_ID = '936619743392459';
   const MENU_WAIT_MS = 4000;
 
-  // First path segments that aren't account names.
-  const NOT_PROFILES = new Set([
-    'explore', 'reels', 'reel', 'p', 'stories', 'direct', 'accounts', 'tv', 'about', 'legal', 'web',
-  ]);
-
-  const usernameOfLink = (link) => {
-    const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin) return null;
-    const parts = url.pathname.split('/').filter(Boolean);
-    return parts.length === 1 && !NOT_PROFILES.has(parts[0]) ? parts[0] : null;
-  };
+  const { usernameOfLink } = NoVideoLoop;
 
   // The account that posted: the first profile link in the post.
   const authorOf = (post) => {
