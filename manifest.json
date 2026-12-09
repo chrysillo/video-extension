@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Video Loop",
-  "version": "1.22.13",
+  "version": "1.22.20",
   "description": "Stops Facebook, Instagram, YouTube and X (Twitter) videos from looping. Stops the Facebook feed auto-refreshing. Stops double-clicks liking Instagram posts. On Facebook and Instagram, also disables autoplay, plays feed videos in place and keeps them playing in background tabs.",
   "action": {
     "default_title": "No Video Loop",
@@ -83,7 +83,10 @@
         "src/block-loop.js",
         "src/youtube/allow-user-loop.js",
         "src/stop-restart.js",
-        "src/youtube/shorts-no-loop.js"
+        "src/youtube/shorts-no-loop.js",
+        "src/youtube/menu.js",
+        "src/youtube/shorts-not-interested.js",
+        "src/youtube/no-download.js"
       ],
       "run_at": "document_start",
       "all_frames": true,
