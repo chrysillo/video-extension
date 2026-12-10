@@ -28,6 +28,8 @@ Each file lists everything the extension is supposed to do on one site.
 | Like count can't be clicked | | ✓ | | |
 | No profile card on hovering account names | | ✓ | | |
 | Block an account from a feed post's ⋯ menu | | ✓ | | |
+| No "Suggested for you" sections | | ✓ | | |
+| No footer links | | ✓ | | |
 
 ## Tests
 

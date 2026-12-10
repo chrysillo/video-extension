@@ -1,21 +1,17 @@
-// A playback bar just under each video: elapsed time, a seek bar, the
-// length, a button that cycles the playback speed, and a button that does
-// what a plain click on the video would have (opens Instagram's viewer).
-// Feed posts are given room for it under the video, and it always shows
-// there. Where there's no room under the video (Reels filling the screen),
-// it sits over the bottom of the video instead, showing while the pointer
-// is over the video or the bar and while the video is paused. Other scripts
-// add their own buttons to either end of the bar with `addBarControl`.
+// A playback bar just under each video, never over it: the play/pause
+// button, elapsed time, a seek bar, the length, a button that cycles the
+// playback speed, a button that does what a plain click on the video would
+// have (opens Instagram's viewer) and the loop button. Feed posts get room
+// for it under the video. Elsewhere it goes under the video if that spot is
+// free, or above it, and is left out where neither is. Other scripts add
+// their own buttons to either end of the bar with `addBarControl`.
 (() => {
   'use strict';
 
-  const { watchVideos, visibleShare, isCoveredAt, pointIsOver, onMediaEvent, createIcon } = NoVideoLoop;
+  const { watchVideos, visibleShare, isCoveredAt, onMediaEvent, createIcon } = NoVideoLoop;
 
   const BAR_HEIGHT = 32;
   const MARGIN = 8;
-  // Room left at the right for Instagram's mute button, when the bar is
-  // over the video.
-  const RIGHT_GAP = 48;
   // Room made under a feed post's video for the bar.
   const ROOM = BAR_HEIGHT + 2 * MARGIN;
   // How far a box may differ in size from its video and still be its frame.
@@ -103,10 +99,6 @@
     if (chosen && video.playbackRate !== chosen) video.playbackRate = chosen;
   };
 
-  let pointer = { x: -1, y: -1 };
-  window.addEventListener('pointermove', (e) => {
-    pointer = { x: e.clientX, y: e.clientY };
-  }, { capture: true, passive: true });
 
   const createBar = (video) => {
     const host = document.createElement('div');
@@ -231,14 +223,21 @@
     return frame;
   };
 
-  // Pushes what follows the video down to make room for the bar. True if
-  // there is room.
+  // video -> its frame, once room has been made under it
+  const frames = new WeakMap();
+
+  // Pushes what follows a feed video down to make room for the bar under
+  // it. Returns the frame, or null outside feed posts.
   const makeRoom = (video) => {
-    const frame = frameOf(video);
-    if (!frame) return false;
+    let frame = frames.get(video);
+    if (!frame?.isConnected || !frame.contains(video)) {
+      frame = frameOf(video);
+      if (!frame) return null;
+      frames.set(video, frame);
+    }
     const room = `${ROOM}px`;
     if (frame.style.marginBottom !== room) frame.style.setProperty('margin-bottom', room, 'important');
-    return true;
+    return frame;
   };
 
   const hide = (entry) => {
@@ -252,9 +251,8 @@
       hide(entry);
       return;
     }
-    // Made for every feed video, seen or not, so the page doesn't jump
-    // when one scrolls into view.
-    const hasRoom = makeRoom(video);
+    // Made for every feed video, seen or not.
+    const frame = makeRoom(video);
     if (visibleShare(video) < MIN_VISIBLE_SHARE) {
       hide(entry);
       return;
@@ -268,31 +266,24 @@
       return;
     }
 
-    // Under the video, where there's room for it.
-    let left = rect.left;
-    let width = rect.width;
-    let top = rect.bottom + MARGIN;
-    let midY = top + BAR_HEIGHT / 2;
-    const isClear = () =>
-      [left + 4, left + width / 2, left + width - 4].every((x) => !isCoveredAt(video, x, midY));
-    const below = hasRoom ||
-      (top + BAR_HEIGHT <= window.innerHeight - MARGIN && isClear());
-
-    if (!below) {
-      // Over the bottom of the video, only while it's paused or pointed at.
-      const hovered = entry && entry.host.matches(':hover');
-      if (!hovered && !video.paused && !pointIsOver(video, pointer.x, pointer.y)) {
-        hide(entry);
-        return;
-      }
-      left = rect.left + MARGIN;
-      width = rect.width - MARGIN - RIGHT_GAP;
-      top = rect.bottom - MARGIN - BAR_HEIGHT;
-      midY = top + BAR_HEIGHT / 2;
-      if (!isClear()) {
-        hide(entry);
-        return;
-      }
+    const box = frame ? frame.getBoundingClientRect() : rect;
+    const left = box.left;
+    const width = box.width;
+    const isClear = (top) => {
+      const midY = top + BAR_HEIGHT / 2;
+      return top >= 0 && top + BAR_HEIGHT <= window.innerHeight &&
+        [left + 4, left + width / 2, left + width - 4].every((x) => !isCoveredAt(video, x, midY));
+    };
+    // Under the video; above it where the spot under it is taken. Never
+    // over it.
+    const below = box.bottom + MARGIN;
+    const above = box.top - MARGIN - BAR_HEIGHT;
+    let top = null;
+    if (frame || isClear(below)) top = below;
+    else if (isClear(above)) top = above;
+    if (top === null) {
+      hide(entry);
+      return;
     }
 
     if (!entry) {
@@ -329,7 +320,6 @@
   };
 
   const scheduleRender = watchVideos({ render, forget });
-  window.addEventListener('pointermove', scheduleRender, { capture: true, passive: true });
   for (const type of ['timeupdate', 'play', 'pause']) onMediaEvent(type, (video) => bars.get(video)?.update());
   for (const type of ['ratechange', 'loadedmetadata', 'play']) onMediaEvent(type, applyChosenSpeed);
 

@@ -1,4 +1,4 @@
-// Adds an X button next to a ⋯ button. The X opens the ⋯ menu without
+// Adds an X button just right of a ⋯ button, on the same row. The X opens the ⋯ menu without
 // showing it and clicks one of its items, so it takes a single click; the ⋯
 // keeps working as before. Each feature says which ⋯ buttons and which item.
 //
@@ -11,6 +11,9 @@ const InstagramXButton = (() => {
   'use strict';
 
   const X_CLASS = 'nvl-ig-x-button';
+  // The box holding a ⋯ and its X: kept to one row so the X doesn't wrap
+  // under the ⋯.
+  const ROW_CLASS = 'nvl-ig-x-row';
   const HIDING_MENU = 'nvl-ig-menu-invisible';
   const GIVE_UP_MS = 3000;
 
@@ -32,6 +35,13 @@ const InstagramXButton = (() => {
       font-weight: 600;
       line-height: 1;
       cursor: pointer;
+    }
+    .${ROW_CLASS} {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      width: auto !important;
     }
     .${X_CLASS}:hover { background: rgba(128, 128, 128, 0.2); }
     html.${HIDING_MENU} [role="dialog"],
@@ -111,7 +121,8 @@ const InstagramXButton = (() => {
           pick(button, labels);
         });
         added.set(button, x);
-        button.before(x);
+        button.parentElement.classList.add(ROW_CLASS);
+        button.after(x);
       }
     };
 

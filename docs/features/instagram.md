@@ -77,8 +77,9 @@ These work the same way as on [Facebook](facebook.md):
 ## Playback bar
 
 - Videos at least 200 px wide get a bar: the play/pause button, elapsed time, a seek bar, the length, a speed button, a full-video button and the loop button.
-- On feed posts the bar sits just under the video, full width: the video's frame gets 48 px of space below it, which pushes the likes and caption down. There it always shows. The space is added as soon as Instagram adds the video, whether or not it's on screen, so the feed doesn't jump while scrolling.
-- Elsewhere (post viewer, Reels, profiles) it goes under the video if that spot is free and on screen. If not, it sits over the bottom of the video instead, showing only while the pointer is over the video or the bar or the video is paused, and leaving room at the right for Instagram's mute button.
+- The bar is never drawn over the video.
+- On feed posts it sits just under the video, full width: the video's frame gets 48 px of space below it, which pushes the likes and caption down. The space is added as soon as Instagram adds the video, whether or not it's on screen. There the bar always shows.
+- Elsewhere (post viewer, Reels, profiles) it goes under the video if that spot is free and on screen, otherwise just above the video if that spot is free. If neither is, there's no bar on that video.
 - It hides where something else covers it, on videos less than half visible, and on feed videos while Instagram's post viewer is open.
 - Dragging the seek bar jumps the video to that point.
 - The speed button cycles 1×, 1.25×, 1.5×, 1.75×, 2×. If Instagram resets the speed, the chosen one is put back, until the player loads a different video.
@@ -104,7 +105,7 @@ These work the same way as on [Facebook](facebook.md):
 
 Feed posts only.
 
-- An ✕ button is added just before the ⋯ button on a post.
+- An ✕ button is added just right of the ⋯ button on a post, on the same row, so it's the furthest right.
 - Clicking it marks the post "Not interested" in one click (see "X buttons").
 - The ⋯ button keeps working as before.
 
@@ -112,7 +113,8 @@ Feed posts only.
 
 Used by the one-click features above; does nothing by itself.
 
-- The ✕ is added just before the ⋯ button it belongs to, and shows the item's name as a tooltip.
+- The ✕ is added just right of the ⋯ button it belongs to, and shows the item's name as a tooltip.
+- The box holding the ⋯ is kept to a single row, so the ✕ never wraps under it.
 - Clicking it opens the ⋯ menu invisibly and clicks the item.
 - If the item doesn't show up within 3 s, the menu is shown normally.
 - Its colour follows Instagram's light and dark themes.
@@ -123,6 +125,21 @@ Used by the one-click features above; does nothing by itself.
 - The side navigation stays a narrow column of icons; moving the pointer over it doesn't widen it or show the item labels.
 - Its width is held at Instagram's collapsed width (72 px until the real one has been seen).
 - Its links still work when clicked.
+
+## No "Suggested for you"
+
+- Sections titled "Suggested for you" are hidden: the list of accounts in the right-hand column, the row of suggested accounts in the feed, and the same on profiles.
+- A section is the outermost box around the title whose text still starts with "Suggested for you", so the profile switcher and page footer next to it stay.
+- Posts marked "Suggested for you" stay in the feed.
+- Hidden as soon as Instagram adds the section, before it's drawn.
+- Relies on Instagram's English label.
+
+## No footer links
+
+- Instagram's footer of links (About, Help, Press, API, Jobs, Privacy, Terms, Locations, Language, "© Instagram from Meta") is hidden, both at the bottom of the right-hand column and at the bottom of pages.
+- The footer is the outermost box around the copyright line whose text runs from its first link ("About" or "Meta") to the copyright, so the account switcher above it stays.
+- Hidden as soon as Instagram adds it, before it's drawn.
+- Relies on Instagram's English labels.
 
 ## Post header above the media
 
