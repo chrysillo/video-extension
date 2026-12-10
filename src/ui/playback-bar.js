@@ -1,8 +1,11 @@
-// A playback bar along the bottom of each video: elapsed time, a seek bar,
-// the length, a button that cycles the playback speed, and a button that
-// does what a plain click on the video would have (opens Instagram's
-// viewer). It shows while the pointer is over the video or the bar, and
-// while the video is paused.
+// A playback bar just under each video: elapsed time, a seek bar, the
+// length, a button that cycles the playback speed, and a button that does
+// what a plain click on the video would have (opens Instagram's viewer).
+// Feed posts are given room for it under the video, and it always shows
+// there. Where there's no room under the video (Reels filling the screen),
+// it sits over the bottom of the video instead, showing while the pointer
+// is over the video or the bar and while the video is paused. Other scripts
+// add their own buttons to either end of the bar with `addBarControl`.
 (() => {
   'use strict';
 
@@ -10,8 +13,13 @@
 
   const BAR_HEIGHT = 32;
   const MARGIN = 8;
-  // Room left at the right for Instagram's mute button.
+  // Room left at the right for Instagram's mute button, when the bar is
+  // over the video.
   const RIGHT_GAP = 48;
+  // Room made under a feed post's video for the bar.
+  const ROOM = BAR_HEIGHT + 2 * MARGIN;
+  // How far a box may differ in size from its video and still be its frame.
+  const SIZE_SLACK = 2;
   const MIN_VIDEO_WIDTH = 200;
   const MIN_VISIBLE_SHARE = 0.5;
   const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
@@ -46,12 +54,13 @@
       font-weight: 600;
       border-radius: 4px;
     }
-    .full {
+    .icon {
       min-width: 0;
       display: flex;
       align-items: center;
     }
-    .full svg {
+    .icon[aria-pressed="false"] { opacity: 0.6; }
+    .icon svg {
       width: 16px;
       height: 16px;
       fill: none;
@@ -62,6 +71,16 @@
     }
     button:focus-visible { outline: 2px solid #fff; }
   `);
+
+  // Buttons other scripts put at the start or end of the bar, in the order
+  // added. Each is { end, label, iconPaths, onClick(video), state(video) },
+  // where `end` puts it at the right-hand end instead of the start, and
+  // `state` returns { iconPaths?, label?, pressed? } to show the video's
+  // current state.
+  const barControls = [];
+  const addBarControl = (control) => {
+    barControls.push(control);
+  };
 
   const FULL_ICON = ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'];
 
@@ -112,11 +131,39 @@
     speed.title = 'Playback speed';
     const full = document.createElement('button');
     full.type = 'button';
-    full.className = 'full';
+    full.className = 'icon';
     full.title = 'Open full video';
     full.setAttribute('aria-label', 'Open full video');
     full.append(createIcon(FULL_ICON));
-    bar.append(elapsed, seek, total, speed, full);
+    const controls = barControls.map((control) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'icon';
+      button.addEventListener('click', () => {
+        control.onClick(video);
+        update();
+      });
+      let shownIcon = null;
+      const refresh = () => {
+        const state = control.state?.(video) ?? {};
+        const label = state.label ?? control.label;
+        const iconPaths = state.iconPaths ?? control.iconPaths;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        if (state.pressed === undefined) button.removeAttribute('aria-pressed');
+        else button.setAttribute('aria-pressed', String(state.pressed));
+        if (iconPaths !== shownIcon) {
+          button.replaceChildren(createIcon(iconPaths));
+          shownIcon = iconPaths;
+        }
+      };
+      return { button, refresh, end: Boolean(control.end) };
+    });
+    bar.append(
+      ...controls.filter((c) => !c.end).map((c) => c.button),
+      elapsed, seek, total, speed, full,
+      ...controls.filter((c) => c.end).map((c) => c.button),
+    );
     root.append(bar);
     hosts.add(host);
     stopAtHost(host);
@@ -162,38 +209,92 @@
       elapsed.textContent = formatTime(video.currentTime);
       total.textContent = formatTime(duration);
       speed.textContent = `${video.playbackRate}×`;
+      for (const control of controls) control.refresh();
     };
 
     return { host, update };
   };
 
-  const shouldShow = (video, rect) =>
-    rect.width >= MIN_VIDEO_WIDTH &&
-    visibleShare(video) >= MIN_VISIBLE_SHARE &&
-    (video.paused || pointIsOver(video, pointer.x, pointer.y));
+  // The frame of a feed post's video: the outermost box around it that is
+  // still the video's size. Null outside feed posts, where a gap under the
+  // video could squash the post viewer's layout.
+  const frameOf = (video) => {
+    const article = video.closest('article');
+    if (!article || video.closest('[role="dialog"]')) return null;
+    const r = video.getBoundingClientRect();
+    let frame = null;
+    for (let el = video.parentElement; el && el !== article; el = el.parentElement) {
+      const b = el.getBoundingClientRect();
+      if (Math.abs(b.width - r.width) > SIZE_SLACK || Math.abs(b.height - r.height) > SIZE_SLACK) break;
+      frame = el;
+    }
+    return frame;
+  };
+
+  // Pushes what follows the video down to make room for the bar. True if
+  // there is room.
+  const makeRoom = (video) => {
+    const frame = frameOf(video);
+    if (!frame) return false;
+    const room = `${ROOM}px`;
+    if (frame.style.marginBottom !== room) frame.style.setProperty('margin-bottom', room, 'important');
+    return true;
+  };
+
+  const hide = (entry) => {
+    if (entry) entry.host.style.display = 'none';
+  };
 
   const render = (video) => {
     const rect = video.getBoundingClientRect();
     let entry = bars.get(video);
-    const hovered = entry && entry.host.matches(':hover');
-    if (!hovered && !shouldShow(video, rect)) {
-      if (entry) entry.host.style.display = 'none';
+    if (rect.width < MIN_VIDEO_WIDTH) {
+      hide(entry);
       return;
     }
-    const left = rect.left + MARGIN;
-    const width = rect.width - MARGIN - RIGHT_GAP;
-    const top = rect.bottom - MARGIN - BAR_HEIGHT;
-    const midY = top + BAR_HEIGHT / 2;
+    // Made for every feed video, seen or not, so the page doesn't jump
+    // when one scrolls into view.
+    const hasRoom = makeRoom(video);
+    if (visibleShare(video) < MIN_VISIBLE_SHARE) {
+      hide(entry);
+      return;
+    }
     // A dialog the video isn't in (Instagram's post viewer) sits over the
     // feed, so the feed's bars hide while it is open.
     const dialog = [...document.querySelectorAll('[role="dialog"]')]
       .find((d) => d.getBoundingClientRect().width > 0);
-    const covered = (dialog && !dialog.contains(video)) ||
-      [left + 4, left + width / 2, left + width - 4].some((x) => isCoveredAt(video, x, midY));
-    if (covered) {
-      if (entry) entry.host.style.display = 'none';
+    if (dialog && !dialog.contains(video)) {
+      hide(entry);
       return;
     }
+
+    // Under the video, where there's room for it.
+    let left = rect.left;
+    let width = rect.width;
+    let top = rect.bottom + MARGIN;
+    let midY = top + BAR_HEIGHT / 2;
+    const isClear = () =>
+      [left + 4, left + width / 2, left + width - 4].every((x) => !isCoveredAt(video, x, midY));
+    const below = hasRoom ||
+      (top + BAR_HEIGHT <= window.innerHeight - MARGIN && isClear());
+
+    if (!below) {
+      // Over the bottom of the video, only while it's paused or pointed at.
+      const hovered = entry && entry.host.matches(':hover');
+      if (!hovered && !video.paused && !pointIsOver(video, pointer.x, pointer.y)) {
+        hide(entry);
+        return;
+      }
+      left = rect.left + MARGIN;
+      width = rect.width - MARGIN - RIGHT_GAP;
+      top = rect.bottom - MARGIN - BAR_HEIGHT;
+      midY = top + BAR_HEIGHT / 2;
+      if (!isClear()) {
+        hide(entry);
+        return;
+      }
+    }
+
     if (!entry) {
       entry = createBar(video);
       bars.set(video, entry);
@@ -207,6 +308,21 @@
     entry.update();
   };
 
+  // Make room under feed videos as soon as Instagram adds them, before
+  // they're drawn, rather than on the next render.
+  const roomForAdded = (records) => {
+    for (const { addedNodes } of records) {
+      for (const node of addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        const videos = node.localName === 'video' ? [node] : node.querySelectorAll('video');
+        for (const video of videos) {
+          if (video.getBoundingClientRect().width >= MIN_VIDEO_WIDTH) makeRoom(video);
+        }
+      }
+    }
+  };
+  new MutationObserver(roomForAdded).observe(document.documentElement, { childList: true, subtree: true });
+
   const forget = (video) => {
     bars.get(video)?.host.remove();
     bars.delete(video);
@@ -214,7 +330,7 @@
 
   const scheduleRender = watchVideos({ render, forget });
   window.addEventListener('pointermove', scheduleRender, { capture: true, passive: true });
-  onMediaEvent('timeupdate', (video) => bars.get(video)?.update());
+  for (const type of ['timeupdate', 'play', 'pause']) onMediaEvent(type, (video) => bars.get(video)?.update());
   for (const type of ['ratechange', 'loadedmetadata', 'play']) onMediaEvent(type, applyChosenSpeed);
 
   // Keep presses on the bar from the site (a click can open the post or
@@ -225,4 +341,5 @@
     for (const type of PRESS_EVENTS) host.addEventListener(type, (e) => e.stopPropagation());
   };
   NoVideoLoop.isPlaybackBar = (el) => hosts.has(el);
+  NoVideoLoop.addBarControl = addBarControl;
 })();

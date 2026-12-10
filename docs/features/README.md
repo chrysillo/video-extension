@@ -21,7 +21,8 @@ Each file lists everything the extension is supposed to do on one site.
 | Window always seems focused | ✓ | ✓ | | |
 | Feed videos play in place when clicked | ✓ | ✓ | | |
 | Tabs never unloaded in the background | ✓ | ✓ | | |
-| Loop button on paused videos | | ✓ | | |
+| Play/pause and loop buttons in the playback bar | | ✓ | | |
+| Nothing in front of a paused video | | ✓ | | |
 | Whole video shown, not cropped | | ✓ | | |
 | Double-click doesn't like a post | | ✓ | | |
 | Like count can't be clicked | | ✓ | | |

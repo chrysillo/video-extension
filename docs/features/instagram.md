@@ -12,22 +12,29 @@ These work the same way as on [Facebook](facebook.md):
 - Feed videos play in place (home feed `/` only)
 - Tabs stay loaded (see [Browser (background)](background.md))
 
+## Nothing in front of a paused video
+
+- Instagram's round play button over the middle of a paused video is made invisible, so nothing covers the picture.
+- It still takes clicks: clicking the middle of the video plays it as before.
+- It's found as the largest element (24 px wide or more, at most 40% of the video's width) centred on the video, within 8 px.
+- Looks again 50, 150 and 300 ms after a pause, since Instagram draws the button a moment later, and every 0.5 s.
+- Once the video plays, the element gets its normal look back.
+
+## Play/pause button
+
+- The first button in the playback bar (see "Playback bar") plays or pauses the video.
+- It shows a play icon while the video is paused and a pause icon while it plays.
+- A video at or near its end (within 0.5 s) starts again from the beginning.
+
 ## Loop button
 
-- A round loop button (64 px, "Play on loop") appears on each paused video, just left of Instagram's play button and kept inside the video.
+- The last button in the playback bar, at its right-hand end.
 - Clicking it plays that one video on loop. A video that was at or near its end (within 0.5 s) starts from the beginning.
-- The button hides while the video plays, and doesn't come back while it's looping.
-- Looping stops when:
+- While the video is looping the button is fully bright ("Stop looping"); otherwise it's dimmed ("Play on loop").
+- Clicking it again while looping stops the looping; the video keeps playing to its end.
+- Looping also stops when:
   - the player loads a different video into the same element (more than 3 s after the button was clicked);
-  - the video doesn't start, or the site pauses it before it gets going. The button then comes back.
-- The button doesn't show on:
-  - videos narrower than 120 px (thumbnails, previews);
-  - videos less than half visible (carousel slides off to the side or mid-swipe);
-  - videos where something else covers that spot (a header, a dialog, a comments panel).
-- Clicking the button never reaches Instagram, so it doesn't open the post or pause a Reel.
-- The site's styles can't change how the button looks.
-- If Instagram's play button can't be found, the loop button assumes it's 80 px wide.
-- The button stays in place on scroll and resize, and checks again every 0.5 s for videos the site added.
+  - the video doesn't start, or the site pauses it before it gets going.
 
 ## Whole video shown
 
@@ -69,12 +76,13 @@ These work the same way as on [Facebook](facebook.md):
 
 ## Playback bar
 
-- Videos at least 200 px wide get a bar along the bottom: elapsed time, a seek bar, the length, a speed button, and a full-video button.
-- The bar shows while the pointer is over the video or the bar, and while the video is paused. It hides where something else covers it, and on videos less than half visible.
+- Videos at least 200 px wide get a bar: the play/pause button, elapsed time, a seek bar, the length, a speed button, a full-video button and the loop button.
+- On feed posts the bar sits just under the video, full width: the video's frame gets 48 px of space below it, which pushes the likes and caption down. There it always shows. The space is added as soon as Instagram adds the video, whether or not it's on screen, so the feed doesn't jump while scrolling.
+- Elsewhere (post viewer, Reels, profiles) it goes under the video if that spot is free and on screen. If not, it sits over the bottom of the video instead, showing only while the pointer is over the video or the bar or the video is paused, and leaving room at the right for Instagram's mute button.
+- It hides where something else covers it, on videos less than half visible, and on feed videos while Instagram's post viewer is open.
 - Dragging the seek bar jumps the video to that point.
 - The speed button cycles 1×, 1.25×, 1.5×, 1.75×, 2×. If Instagram resets the speed, the chosen one is put back, until the player loads a different video.
 - The full-video button does what clicking the video did before in-place playback: Instagram opens the video in its own viewer.
-- The bar leaves room at the right for Instagram's mute button.
 - Presses on the bar never reach Instagram.
 
 ## Nothing over photos
@@ -91,3 +99,36 @@ These work the same way as on [Facebook](facebook.md):
 - The ⋯ menu on a feed post gets a "Block" item, below "Not interested" (or below "Report" when that item is missing).
 - Choosing it asks for confirmation, then blocks the account through Instagram's own web API (the same as blocking from the profile page) and covers that account's posts on the page with a dark "Blocked <name>" overlay. Posts stay in place so the feed's layout isn't disturbed.
 - If the block fails, an alert says so and nothing is covered.
+
+## One-click Not interested
+
+Feed posts only.
+
+- An ✕ button is added just before the ⋯ button on a post.
+- Clicking it marks the post "Not interested" in one click (see "X buttons").
+- The ⋯ button keeps working as before.
+
+## X buttons (shared)
+
+Used by the one-click features above; does nothing by itself.
+
+- The ✕ is added just before the ⋯ button it belongs to, and shows the item's name as a tooltip.
+- Clicking it opens the ⋯ menu invisibly and clicks the item.
+- If the item doesn't show up within 3 s, the menu is shown normally.
+- Its colour follows Instagram's light and dark themes.
+- Relies on Instagram's English labels.
+
+## Side navigation doesn't expand on hover
+
+- The side navigation stays a narrow column of icons; moving the pointer over it doesn't widen it or show the item labels.
+- Its width is held at Instagram's collapsed width (72 px until the real one has been seen).
+- Its links still work when clicked.
+
+## Post header above the media
+
+Feed posts whose header (avatar, name, time, audio, ⋯) Instagram lays over the photo or video.
+
+- The header is moved just above the photo or video, and the media is pushed down by the header's height to make room.
+- The header's text and icons use the page's normal text colour instead of white.
+- The ✕ and ⋯ buttons in the header move with it.
+- This happens as soon as Instagram adds the post, before it's drawn, so the feed doesn't jump while scrolling. It's also checked every 0.5 s in case the header's height changes.

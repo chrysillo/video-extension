@@ -21,15 +21,18 @@ Pages under `/shorts/` only.
 
 ## Shorts tiles: one-click Not interested
 
-Shorts tiles in the home feed, shelves and search results.
+Shorts tiles in the home feed, shelves and search results; not on the Subscriptions page (see below).
 
-- The three-dots button on a Shorts tile shows an ✕ instead.
-- Clicking it opens YouTube's menu invisibly and clicks its "Not interested" item.
-- If no "Not interested" item shows up within 2.5 s, the menu is shown normally.
-- If a different menu opens, it's shown normally.
-- Other buttons on the tile, such as Undo after a Short is marked, keep their normal look.
+- Shorts tiles get an ✕ button next to the three dots (see "X buttons").
+- Clicking it marks the Short "Not interested".
 - Three-dots menus on regular videos are left alone.
-- Relies on YouTube's English labels.
+
+## Subscriptions: one-click Hide
+
+Pages under `/feed/subscriptions` only.
+
+- Video and Shorts tiles get an ✕ button next to the three dots (see "X buttons").
+- Clicking it picks the menu's "Hide" item.
 
 ## No Download button
 
@@ -45,4 +48,16 @@ Used by the features above; does nothing by itself.
 
 - Hidden items are removed from YouTube's data before a menu is drawn: data built into the page and API responses.
 - Menus that are drawn anyway are checked again, and matching items are hidden.
-- Auto-picked items: when the user clicks a matching button, the menu it opens stays invisible and the item is clicked for them. If a different menu opens or nothing matches within 2.5 s, the menu is shown normally.
+- Auto-picked items: when the user clicks a matching button, or a feature opens a menu for the user, the menu it opens stays invisible and the item is clicked for them. If a different menu opens or nothing matches within 2.5 s, the menu is shown normally.
+
+## X buttons (shared)
+
+Used by the one-click features above; does nothing by itself.
+
+- An ✕ button is added just before the tile's three-dots button. The three dots stay and work as before.
+- The three-dots button is the tile's button without text that isn't over the thumbnail.
+- The ✕ shows the item's name as a tooltip.
+- The ✕ is dark in YouTube's light theme and light in its dark theme.
+- Clicking it opens the tile's menu invisibly and picks the item (see "Menu rules"). If the item isn't in the menu, the menu is shown normally.
+- Leaving a page the feature applies to removes its ✕ buttons.
+- Relies on YouTube's English labels.

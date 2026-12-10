@@ -7,6 +7,8 @@
 // - autoPick(buttonSelector, rule): when the user clicks a button matching
 //   buttonSelector and the menu it opens has a matching item, that item is
 //   clicked for them without the menu being shown.
+// - pick(menuButton, rule): the same, started from code: opens the menu
+//   behind menuButton and picks the matching item.
 //
 // A rule gets { type, icon, text }: type is YouTube's name for the item
 // (such as "menuServiceItemRenderer"), icon its icon name (such as
@@ -163,25 +165,33 @@ const YouTubeMenu = (() => {
     if (open.some((menu) => !pending.alreadyOpen.has(menu))) stopPending();
   };
 
-  document.addEventListener('click', (event) => {
-    if (!event.isTrusted || !(event.target instanceof Element)) return;
-    const picker = pickers.find(({ buttonSelector }) => event.target.closest(buttonSelector));
-    if (!picker) return;
+  const startPending = (rule) => {
     stopPending();
     document.documentElement.classList.add(HIDING_MENU);
     const observer = new MutationObserver(checkPending);
     observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
     pending = {
-      rule: picker.rule,
+      rule,
       alreadyOpen: new Set([...document.querySelectorAll(POPUPS)].filter(isShown)),
       observer,
       timer: setTimeout(stopPending, GIVE_UP_MS),
       poll: setInterval(checkPending, 100),
     };
+  };
+
+  document.addEventListener('click', (event) => {
+    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    const picker = pickers.find(({ buttonSelector }) => event.target.closest(buttonSelector));
+    if (picker) startPending(picker.rule);
   }, true);
 
   return {
     hideItem: (rule) => { hideRules.push(rule); },
     autoPick: (buttonSelector, rule) => { pickers.push({ buttonSelector, rule }); },
+    // Open the menu behind menuButton and pick the matching item, now.
+    pick: (menuButton, rule) => {
+      startPending(rule);
+      menuButton.click();
+    },
   };
 })();

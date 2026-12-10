@@ -10,7 +10,7 @@
   // doesn't reach.
   const start = () => {
     const style = document.createElement('style');
-    style.textContent = 'ytd-download-button-renderer { display: none !important; }';
+    style.textContent = 'ytd-download-button-renderer, yt-download-list-item-view-model { display: none !important; }';
     (document.head || document.documentElement).appendChild(style);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
