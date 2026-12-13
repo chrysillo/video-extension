@@ -189,3 +189,23 @@ test('a loop ends when the player moves on to a different video', () => {
   page.mediaEvent(video, 'loadstart');
   assert.equal(page.api.isUserLooping(video), false);
 });
+
+test('cachedLookup remembers a hit and gives up on misses after the set tries', () => {
+  const { cachedLookup } = setup().api;
+  let calls = 0;
+  const el = {};
+  const hit = {};
+  const lookup = cachedLookup(() => {
+    calls += 1;
+    return calls === 2 ? hit : null;
+  }, 3);
+  assert.equal(lookup(el), null);
+  assert.equal(lookup(el), hit);
+  assert.equal(lookup(el), hit);
+  assert.equal(calls, 2);
+
+  let misses = 0;
+  const never = cachedLookup(() => { misses += 1; return null; }, 3);
+  for (let i = 0; i < 5; i++) assert.equal(never(el), null);
+  assert.equal(misses, 3);
+});

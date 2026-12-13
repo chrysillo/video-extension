@@ -4,6 +4,22 @@
 const NoVideoLoop = (() => {
   'use strict';
 
+  // Features switched off in the popup, as "site:feature" keys. The
+  // extension's settings bridge copies them into the site's localStorage,
+  // where page scripts can read them straight away. Also put on <html> as
+  // data-nvl-off, for the stylesheets.
+  const OFF_KEY = 'nvl-disabled';
+  const switchedOff = (() => {
+    try {
+      const list = JSON.parse(localStorage.getItem(OFF_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  })();
+  if (switchedOff.length) document.documentElement?.setAttribute('data-nvl-off', switchedOff.join(' '));
+  const isOn = (key) => !switchedOff.includes(key);
+
   const proto = HTMLMediaElement.prototype;
   const isMedia = (node) => node instanceof HTMLMediaElement;
 
@@ -214,9 +230,213 @@ const NoVideoLoop = (() => {
     media.play().catch(() => {});
   };
 
+  // ---- Page helpers --------------------------------------------------------
+
+  // Runs fn, reporting rather than throwing an error, so one feature failing
+  // doesn't stop the others. The error still shows in the console.
+  const safely = (fn, ...args) => {
+    try {
+      fn(...args);
+    } catch (err) {
+      reportError(err);
+    }
+  };
+
+  // Adds a stylesheet to the page and returns its <style> element.
+  const addStyle = (css) => {
+    const style = document.createElement('style');
+    style.textContent = css;
+    (document.head || document.documentElement).appendChild(style);
+    return style;
+  };
+
+  // True if the element takes up any room on the page.
+  const isShown = (el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+
+  // True if any of the element's box is inside the window. A cheap first
+  // test before `visibleRect`.
+  const isOnScreen = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  };
+
+  // Elements the extension draws itself (playback bars), which lookups of
+  // the page's own elements leave out.
+  const ownElements = new WeakSet();
+  const markOwn = (el) => {
+    ownElements.add(el);
+  };
+  const isOwn = (el) => ownElements.has(el);
+
+  // Remembers what `find(el)` gave for each element, so the page isn't
+  // searched again on every pass. A miss is tried again, up to `tries` times
+  // in all, in case the page wasn't ready yet.
+  const cachedLookup = (find, tries = 5) => {
+    const results = new WeakMap();
+    return (el) => {
+      const result = results.get(el);
+      if (typeof result === 'object') return result;
+      const misses = result ?? 0;
+      if (misses >= tries) return null;
+      const found = find(el);
+      results.set(el, found ?? misses + 1);
+      return found;
+    };
+  };
+
+  // ---- Page changes, at most once a frame ----------------------------------
+  // `fn(added)` runs after the page's elements change, with the elements
+  // added since its last run. Runs are batched to one per frame, before the
+  // frame is drawn, and every feature shares one observer. A timer stands in
+  // for the frame where frames are paused (background tabs).
+  const domChangeHandlers = [];
+  let addedSinceRun = [];
+  let domFrame = 0;
+  let domTimer = 0;
+  const DOM_FALLBACK_MS = 200;
+
+  const runDomChange = () => {
+    cancelAnimationFrame(domFrame);
+    clearTimeout(domTimer);
+    domFrame = 0;
+    const added = addedSinceRun.filter((el) => el.isConnected);
+    addedSinceRun = [];
+    for (const fn of domChangeHandlers) safely(fn, added);
+  };
+
+  let domObserver = null;
+  const onDomChange = (fn) => {
+    domChangeHandlers.push(fn);
+    if (domObserver) return;
+    domObserver = new MutationObserver((records) => {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) addedSinceRun.push(node);
+          else if (node.nodeType === Node.TEXT_NODE && node.parentElement) addedSinceRun.push(node.parentElement);
+        }
+      }
+      if (domFrame) return;
+      domFrame = requestAnimationFrame(runDomChange);
+      domTimer = setTimeout(runDomChange, DOM_FALLBACK_MS);
+    });
+    domObserver.observe(document.documentElement, { childList: true, subtree: true });
+  };
+
+  // ---- One shared timer ----------------------------------------------------
+  // For checks that must also run when no element was added (a site moving
+  // things with styles alone). Every feature shares one timer.
+  const TICK_MS = 500;
+  const tickHandlers = [];
+  const onTick = (fn) => {
+    if (!tickHandlers.length) {
+      setInterval(() => {
+        for (const handler of tickHandlers) safely(handler);
+      }, TICK_MS);
+    }
+    tickHandlers.push(fn);
+  };
+
+  // ---- Picking from a site's menu ------------------------------------------
+  // Clicks an item in a menu for the user, without the menu being seen.
+  // `open()` opens the menu (left out when the user's own click opens it).
+  // While waiting, `hidingClass` is set on <html>, which the caller's CSS
+  // uses to hide the site's menus. `find()` returns the item to click, null
+  // to keep waiting, or false to give up and show the menu as normal.
+  const PICK_POLL_MS = 100;
+  let pendingPick = null;
+
+  const stopPick = () => {
+    if (!pendingPick) return;
+    const { observer, timer, poll, hidingClass } = pendingPick;
+    observer.disconnect();
+    clearTimeout(timer);
+    clearInterval(poll);
+    document.documentElement.classList.remove(hidingClass);
+    pendingPick = null;
+  };
+
+  const pickFromMenu = ({ open, find, hidingClass, giveUpMs }) => {
+    stopPick();
+    document.documentElement.classList.add(hidingClass);
+    const check = () => {
+      if (!pendingPick) return;
+      const item = find();
+      if (item === null) return;
+      stopPick();
+      if (item) item.click();
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    pendingPick = {
+      observer,
+      hidingClass,
+      timer: setTimeout(stopPick, giveUpMs),
+      poll: setInterval(check, PICK_POLL_MS),
+    };
+    open?.();
+  };
+
+  // A ✕ button to put next to a site's own menu button. Each site's CSS sets
+  // its size and colour; clicks on it reach `onClick` and nothing else.
+  const X_BUTTON_CLASS = 'nvl-x-button';
+  let xButtonStyled = false;
+  const createXButton = ({ kind, title, onClick }) => {
+    if (!xButtonStyled) {
+      xButtonStyled = true;
+      // :where() keeps these at no specificity, under each site's own sizes.
+      addStyle(`
+        :where(.${X_BUTTON_CLASS}) {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: none;
+          padding: 0;
+          border: none;
+          border-radius: 50%;
+          background: transparent;
+          font-weight: 600;
+          line-height: 1;
+          cursor: pointer;
+        }
+        :where(.${X_BUTTON_CLASS}):hover { background: rgba(128, 128, 128, 0.2); }
+      `);
+    }
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = `${X_BUTTON_CLASS} ${kind}`;
+    x.textContent = '✕';
+    x.title = title;
+    x.setAttribute('aria-label', title);
+    x.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onClick();
+    });
+    return x;
+  };
+
   return {
+    isOn,
+    // Set while one of our controls passes a click on to the page, so the
+    // in-place playback lets it through to the site.
+    passNextClick: false,
     RESTART_MARGIN_SECONDS,
     togglePlayback,
+    safely,
+    addStyle,
+    isShown,
+    isOnScreen,
+    markOwn,
+    isOwn,
+    cachedLookup,
+    onDomChange,
+    onTick,
+    pickFromMenu,
+    X_BUTTON_CLASS,
+    createXButton,
     isMedia,
     onMediaEvent,
     addPlayGuard,

@@ -4,14 +4,16 @@
 (() => {
   'use strict';
 
+  if (!NoVideoLoop.isOn('instagram:no-suggested')) return;
+
   if (window.top !== window) return;
 
   const MARK = 'data-nvl-suggested';
   const HEADING = 'suggested for you';
 
-  const style = document.createElement('style');
-  style.textContent = `[${MARK}] { display: none !important; }`;
-  (document.head || document.documentElement).appendChild(style);
+  const { addStyle, onDomChange } = NoVideoLoop;
+
+  addStyle(`[${MARK}] { display: none !important; }`);
 
   const textOf = (el) => el.textContent.trim().toLowerCase();
 
@@ -30,7 +32,7 @@
 
   const hideIn = (root) => {
     if (!root.textContent?.toLowerCase().includes(HEADING)) return;
-    for (const span of root.querySelectorAll('span, h2, h3, h4, div[dir="auto"]')) {
+    for (const span of [root, ...root.querySelectorAll('span, h2, h3, h4, div[dir="auto"]')]) {
       if (span.firstElementChild || textOf(span) !== HEADING) continue;
       if (span.closest('article')) continue;
       const section = sectionAround(span);
@@ -39,12 +41,8 @@
   };
 
   // Hidden as soon as Instagram adds the section, before it's drawn.
-  new MutationObserver((records) => {
-    for (const { addedNodes } of records) {
-      for (const node of addedNodes) {
-        if (node.nodeType === Node.ELEMENT_NODE) hideIn(node);
-        else if (node.nodeType === Node.TEXT_NODE && node.parentElement) hideIn(node.parentElement);
-      }
-    }
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  onDomChange((added) => added.forEach(hideIn));
+  // Text filled in later arrives as an added text node, whose parent is
+  // passed in too, so no page-wide scan is needed: reading the whole page's
+  // text on a timer stalled scrolling.
 })();

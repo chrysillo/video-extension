@@ -5,7 +5,11 @@
 (() => {
   'use strict';
 
+  if (!NoVideoLoop.isOn('instagram:no-sidebar-expand')) return;
+
   if (window.top !== window) return;
+
+  const { addStyle, onTick } = NoVideoLoop;
 
   const MARK = 'data-nvl-sidebar';
   const NAV_LINKS = 'a[href="/reels/"], a[href="/explore/"], a[href="/direct/inbox/"]';
@@ -14,7 +18,7 @@
   const OPEN_WIDTH = 200;
 
   let collapsed = DEFAULT_COLLAPSED;
-  const style = document.createElement('style');
+  const style = addStyle('');
 
   const writeStyle = () => {
     style.textContent = `
@@ -26,7 +30,6 @@
       /* Item labels, which slide and fade in when the panel opens. */
       [${MARK}] a div[style*="translateX"] { display: none !important; }
     `;
-    if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
   };
 
   // The panel: the nearest ancestor of the nav links with an inline width.
@@ -53,5 +56,5 @@
   };
 
   writeStyle();
-  setInterval(update, 500);
+  onTick(update);
 })();

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const { visibleRect, isOverlayButton } = NoVideoLoop;
+  const { visibleRect, isOwn } = NoVideoLoop;
 
   const centreOf = (rect) => ({
     x: rect.left + rect.width / 2,
@@ -21,9 +21,8 @@
     return (visible.width * visible.height) / (box.width * box.height);
   };
 
-  // Page elements at a point, topmost first, leaving out our own buttons and bars.
-  const pageElementsAt = (x, y) =>
-    document.elementsFromPoint(x, y).filter((el) => !isOverlayButton(el) && !NoVideoLoop.isPlaybackBar?.(el));
+  // Page elements at a point, topmost first, leaving out our own bars.
+  const pageElementsAt = (x, y) => document.elementsFromPoint(x, y).filter((el) => !isOwn(el));
 
   // True if the element paints a solid background over its box.
   const isOpaque = (el) => {

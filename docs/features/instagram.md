@@ -103,7 +103,7 @@ These work the same way as on [Facebook](facebook.md):
 
 ## One-click Not interested
 
-Feed posts only.
+Suggested feed posts only (labelled "Suggested for you", or with a Follow button or link in the header). Instagram offers "Not interested" only on posts from accounts you don't follow, so other posts get no ✕.
 
 - An ✕ button is added just right of the ⋯ button on a post, on the same row, so it's the furthest right.
 - Clicking it marks the post "Not interested" in one click (see "X buttons").
@@ -141,11 +141,12 @@ Used by the one-click features above; does nothing by itself.
 - Hidden as soon as Instagram adds it, before it's drawn.
 - Relies on Instagram's English labels.
 
-## Post header above the media
+## Post header hidden until hover
 
 Feed posts whose header (avatar, name, time, audio, ⋯) Instagram lays over the photo or video.
 
-- The header is moved just above the photo or video, and the media is pushed down by the header's height to make room.
-- The header's text and icons use the page's normal text colour instead of white.
-- The ✕ and ⋯ buttons in the header move with it.
-- This happens as soon as Instagram adds the post, before it's drawn, so the feed doesn't jump while scrolling. It's also checked every 0.5 s in case the header's height changes.
+- The header is hidden until the pointer is over the post. It also shows while one of its buttons has keyboard focus.
+- The ✕ (Not interested) button stays visible all the time.
+- Only its visibility changes, so the page's layout and scrolling aren't affected.
+- Headers that sit above the media rather than over it are left alone.
+- Has a switch in the popup.

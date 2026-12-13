@@ -3,6 +3,8 @@
 (() => {
   'use strict';
 
+  if (!NoVideoLoop.isOn('instagram:playback-bar')) return;
+
   const { addBarControl, isUserLooping, startUserLoop, stopUserLoop } = NoVideoLoop;
 
   const LOOP_ICON = [

@@ -159,9 +159,8 @@
   const hidePostsBy = (username) => {
     blocked.add(username);
     if (!coverSheet) {
-      coverSheet = document.createElement('style');
+      coverSheet = NoVideoLoop.addStyle('');
       coverSheet.setAttribute('data-nvl-blocked', '');
-      document.head.appendChild(coverSheet);
     }
     coverSheet.textContent = [...blocked].map((name) => {
       const post = `article:has(a[href="/${CSS.escape(name)}/"])`;

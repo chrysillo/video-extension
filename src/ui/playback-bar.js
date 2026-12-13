@@ -8,7 +8,11 @@
 (() => {
   'use strict';
 
-  const { watchVideos, visibleShare, isCoveredAt, onMediaEvent, createIcon } = NoVideoLoop;
+  if (!NoVideoLoop.isOn('instagram:playback-bar')) return;
+
+  const {
+    watchVideos, visibleShare, isCoveredAt, isOnScreen, onMediaEvent, onDomChange, markOwn,
+  } = NoVideoLoop;
 
   const BAR_HEIGHT = 32;
   const MARGIN = 8;
@@ -80,14 +84,27 @@
 
   const FULL_ICON = ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'];
 
+  // A 24x24 line icon from SVG path data. Built with DOM calls rather than
+  // innerHTML, which a site's Trusted Types policy may reject.
+  const createIcon = (paths) => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of paths) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  };
+
   const formatTime = (s) => {
     if (!Number.isFinite(s)) return '0:00';
     const m = Math.floor(s / 60);
     return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   };
 
-  // Hosts of our bars, so their presses never reach the page.
-  const hosts = new WeakSet();
   // video -> { host, update }
   const bars = new Map();
   // Post (or video) -> speed the user chose, put back if the site resets it.
@@ -98,7 +115,6 @@
     const chosen = chosenSpeeds.get(speedKey(video));
     if (chosen && video.playbackRate !== chosen) video.playbackRate = chosen;
   };
-
 
   const createBar = (video) => {
     const host = document.createElement('div');
@@ -157,7 +173,7 @@
       ...controls.filter((c) => c.end).map((c) => c.button),
     );
     root.append(bar);
-    hosts.add(host);
+    markOwn(host);
     stopAtHost(host);
 
     let seeking = false;
@@ -244,6 +260,13 @@
     if (entry) entry.host.style.display = 'none';
   };
 
+  // The dialog open over the page, if any, found once per pass.
+  let openDialog = null;
+  const before = () => {
+    openDialog = [...document.querySelectorAll('[role="dialog"]')]
+      .find((d) => d.getBoundingClientRect().width > 0) ?? null;
+  };
+
   const render = (video) => {
     const rect = video.getBoundingClientRect();
     let entry = bars.get(video);
@@ -253,15 +276,13 @@
     }
     // Made for every feed video, seen or not.
     const frame = makeRoom(video);
-    if (visibleShare(video) < MIN_VISIBLE_SHARE) {
+    if (!isOnScreen(video) || visibleShare(video) < MIN_VISIBLE_SHARE) {
       hide(entry);
       return;
     }
     // A dialog the video isn't in (Instagram's post viewer) sits over the
     // feed, so the feed's bars hide while it is open.
-    const dialog = [...document.querySelectorAll('[role="dialog"]')]
-      .find((d) => d.getBoundingClientRect().width > 0);
-    if (dialog && !dialog.contains(video)) {
+    if (openDialog && !openDialog.contains(video)) {
       hide(entry);
       return;
     }
@@ -301,25 +322,21 @@
 
   // Make room under feed videos as soon as Instagram adds them, before
   // they're drawn, rather than on the next render.
-  const roomForAdded = (records) => {
-    for (const { addedNodes } of records) {
-      for (const node of addedNodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        const videos = node.localName === 'video' ? [node] : node.querySelectorAll('video');
-        for (const video of videos) {
-          if (video.getBoundingClientRect().width >= MIN_VIDEO_WIDTH) makeRoom(video);
-        }
+  onDomChange((added) => {
+    for (const node of added) {
+      const videos = node.localName === 'video' ? [node] : node.querySelectorAll('video');
+      for (const video of videos) {
+        if (video.getBoundingClientRect().width >= MIN_VIDEO_WIDTH) makeRoom(video);
       }
     }
-  };
-  new MutationObserver(roomForAdded).observe(document.documentElement, { childList: true, subtree: true });
+  });
 
   const forget = (video) => {
     bars.get(video)?.host.remove();
     bars.delete(video);
   };
 
-  const scheduleRender = watchVideos({ render, forget });
+  watchVideos({ before, render, forget });
   for (const type of ['timeupdate', 'play', 'pause']) onMediaEvent(type, (video) => bars.get(video)?.update());
   for (const type of ['ratechange', 'loadedmetadata', 'play']) onMediaEvent(type, applyChosenSpeed);
 
@@ -330,6 +347,5 @@
   const stopAtHost = (host) => {
     for (const type of PRESS_EVENTS) host.addEventListener(type, (e) => e.stopPropagation());
   };
-  NoVideoLoop.isPlaybackBar = (el) => hosts.has(el);
-  NoVideoLoop.addBarControl = addBarControl;
+  Object.assign(NoVideoLoop, { addBarControl });
 })();

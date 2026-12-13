@@ -2,6 +2,8 @@
 (() => {
   'use strict';
 
+  if (!NoVideoLoop.isOn('instagram:playback-bar')) return;
+
   const { addBarControl, togglePlayback } = NoVideoLoop;
 
   const PLAY_ICON = ['M7 4l13 8-13 8z'];

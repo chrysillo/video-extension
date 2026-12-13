@@ -4,7 +4,9 @@
 (() => {
   'use strict';
 
-  const { watchVideos, playButtonOf, onMediaEvent } = NoVideoLoop;
+  if (!NoVideoLoop.isOn('instagram:hide-play-button')) return;
+
+  const { watchVideos, playButtonOf, onMediaEvent, isOnScreen } = NoVideoLoop;
 
   // Instagram draws its play button a moment after the pause, so look again
   // shortly after.
@@ -23,6 +25,8 @@
       restore(video);
       return;
     }
+    // Looked for only on screen: it's searched for by what's under a point.
+    if (!isOnScreen(video)) return;
     const button = playButtonOf(video);
     if (!button || button === hidden.get(video)) return;
     restore(video);

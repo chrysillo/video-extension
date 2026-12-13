@@ -1,6 +1,6 @@
 // The three-dots button on Shorts tiles (home feed, shelves, search) becomes
 // an X that marks the Short "Not interested" in one click.
-YouTubeXButton({
+NoVideoLoop.addYouTubeXButton({
   name: 'shorts-not-interested',
   tiles: 'ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2',
   pages: (path) => !path.startsWith('/feed/subscriptions'),

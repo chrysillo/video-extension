@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const { pointIsOver, togglePlayback } = NoVideoLoop;
+  const { pointIsOver, togglePlayback, isOwn } = NoVideoLoop;
 
   // A clickable element covering less than this share of the video is
   // treated as one of the player's own buttons and left alone.
@@ -54,7 +54,7 @@
   window.addEventListener('click', (e) => {
     if (!isHomeFeed() || e.button !== 0 || NoVideoLoop.passNextClick) return;
     // Our own playback bar now sits inside the player.
-    if (e.composedPath().some((el) => NoVideoLoop.isPlaybackBar?.(el))) return;
+    if (e.composedPath().some(isOwn)) return;
     const video = findVideoUnder(e.target, e.clientX, e.clientY);
     if (!video || isPlayerControl(e.target, video)) return;
     e.preventDefault();

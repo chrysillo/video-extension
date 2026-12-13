@@ -1,5 +1,5 @@
-// Shared handling of YouTube's three-dots menus. Features register rules
-// here instead of each watching the page for menus.
+// Shared handling of YouTube's three-dots menus, as `NoVideoLoop.youtubeMenu`.
+// Features register rules here instead of each watching the page for menus.
 //
 // - hideItem(rule): drop matching items. Applied to YouTube's data before a
 //   menu is drawn (page data and API responses), and to drawn menus as a
@@ -13,8 +13,10 @@
 // A rule gets { type, icon, text }: type is YouTube's name for the item
 // (such as "menuServiceItemRenderer"), icon its icon name (such as
 // "DOWNLOAD"), text its label. In drawn menus only text is known.
-const YouTubeMenu = (() => {
+(() => {
   'use strict';
+
+  const { addStyle, isShown, onDomChange, pickFromMenu } = NoVideoLoop;
 
   const hideRules = [];
   const ITEM_TYPES = new Set([
@@ -110,11 +112,6 @@ const YouTubeMenu = (() => {
     }
   `;
 
-  const isShown = (el) => {
-    const rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  };
-
   const domItem = (el) => ({ type: el.localName, icon: null, text: el.textContent.trim() });
 
   const clickTarget = (el) => el.querySelector('[role="menuitem"]') || el.closest('[role="menuitem"]') || el;
@@ -127,71 +124,48 @@ const YouTubeMenu = (() => {
   };
 
   const start = () => {
-    const style = document.createElement('style');
-    style.textContent = css;
-    (document.head || document.documentElement).appendChild(style);
+    addStyle(css);
     hideDrawnItems();
-    new MutationObserver(hideDrawnItems).observe(document.documentElement, { childList: true, subtree: true });
+    onDomChange(hideDrawnItems);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 
   // Auto-picking.
   const pickers = [];
-  let pending = null;
 
-  const stopPending = () => {
-    if (!pending) return;
-    pending.observer.disconnect();
-    clearTimeout(pending.timer);
-    clearInterval(pending.poll);
-    pending = null;
-    document.documentElement.classList.remove(HIDING_MENU);
-  };
+  const openMenus = () => [...document.querySelectorAll(POPUPS)].filter(isShown);
 
-  const checkPending = () => {
-    if (!pending) return;
-    const open = [...document.querySelectorAll(POPUPS)].filter(isShown);
-    for (const menu of open) {
-      for (const el of menu.querySelectorAll(DOM_ITEMS)) {
-        if (pending.rule(domItem(el))) {
-          stopPending();
-          clickTarget(el).click();
-          return;
+  // Click the first item in an open menu that `rule` matches. A menu without
+  // one that wasn't open before is shown as normal.
+  const pick = (rule, open) => {
+    const alreadyOpen = new Set(openMenus());
+    pickFromMenu({
+      open,
+      hidingClass: HIDING_MENU,
+      giveUpMs: GIVE_UP_MS,
+      find: () => {
+        const menus = openMenus();
+        for (const menu of menus) {
+          for (const el of menu.querySelectorAll(DOM_ITEMS)) {
+            if (rule(domItem(el))) return clickTarget(el);
+          }
         }
-      }
-    }
-    // A menu without the item opened: show it as normal.
-    if (open.some((menu) => !pending.alreadyOpen.has(menu))) stopPending();
-  };
-
-  const startPending = (rule) => {
-    stopPending();
-    document.documentElement.classList.add(HIDING_MENU);
-    const observer = new MutationObserver(checkPending);
-    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-    pending = {
-      rule,
-      alreadyOpen: new Set([...document.querySelectorAll(POPUPS)].filter(isShown)),
-      observer,
-      timer: setTimeout(stopPending, GIVE_UP_MS),
-      poll: setInterval(checkPending, 100),
-    };
+        return menus.some((menu) => !alreadyOpen.has(menu)) ? false : null;
+      },
+    });
   };
 
   document.addEventListener('click', (event) => {
     if (!event.isTrusted || !(event.target instanceof Element)) return;
     const picker = pickers.find(({ buttonSelector }) => event.target.closest(buttonSelector));
-    if (picker) startPending(picker.rule);
+    if (picker) pick(picker.rule);
   }, true);
 
-  return {
+  NoVideoLoop.youtubeMenu = {
     hideItem: (rule) => { hideRules.push(rule); },
     autoPick: (buttonSelector, rule) => { pickers.push({ buttonSelector, rule }); },
     // Open the menu behind menuButton and pick the matching item, now.
-    pick: (menuButton, rule) => {
-      startPending(rule);
-      menuButton.click();
-    },
+    pick: (menuButton, rule) => pick(rule, () => menuButton.click()),
   };
 })();

@@ -9,9 +9,18 @@ const SITE_URLS = [
 
 const SITE_PATTERN = /^https?:\/\/([^/]+\.)?(facebook|instagram)\.com\//;
 
-const keepLoaded = (tab) => {
-  if (tab.autoDiscardable && tab.url && SITE_PATTERN.test(tab.url)) {
-    chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
+// Each site's "Tabs aren't unloaded" switch in the popup.
+const keepLoadedOn = async (url) => {
+  const site = url.match(SITE_PATTERN)?.[2];
+  const { [NVL_DISABLED_KEY]: disabled = [] } = await chrome.storage.sync.get(NVL_DISABLED_KEY);
+  return !disabled.includes(nvlFeatureKey(site, 'keep-loaded'));
+};
+
+const keepLoaded = async (tab) => {
+  if (!tab.url || !SITE_PATTERN.test(tab.url)) return;
+  const on = await keepLoadedOn(tab.url);
+  if (tab.autoDiscardable === on) {
+    chrome.tabs.update(tab.id, { autoDiscardable: !on }).catch(() => {});
   }
 };
 
@@ -22,6 +31,9 @@ const keepAllLoaded = async () => {
 
 chrome.runtime.onInstalled.addListener(keepAllLoaded);
 chrome.runtime.onStartup.addListener(keepAllLoaded);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && NVL_DISABLED_KEY in changes) keepAllLoaded();
+});
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.url || changeInfo.status === 'complete') keepLoaded(tab);
 });

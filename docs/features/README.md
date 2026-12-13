@@ -33,4 +33,13 @@ Each file lists everything the extension is supposed to do on one site.
 
 ## Tests
 
-Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing and like-count matching.
+Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing and like-count matching. They also read `src/features.js` and check, with every feature on, every feature off and each feature off on its own, that every name a script takes from `NoVideoLoop` comes from a script loaded before it, and that no script adds a global of its own.
+
+## Shared helpers
+
+Features don't each watch the page. `src/core.js` provides one of each, and scripts register with it:
+
+- `onDomChange(fn)`: one observer for the page's elements, run at most once a frame, before it's drawn.
+- `onTick(fn)`: one 500 ms timer, for the few checks that can't wait for an element to be added.
+- `watchVideos` (`src/ui/watch-videos.js`): one pass over the page's videos per frame, shared by every overlay.
+- `pickFromMenu` and `createXButton`: the one-click ✕ buttons on Instagram and YouTube.

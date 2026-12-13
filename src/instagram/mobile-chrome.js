@@ -5,6 +5,10 @@
 (() => {
   'use strict';
 
+  if (!NoVideoLoop.isOn('instagram:mobile-chrome')) return;
+
+  const { cachedLookup, onTick } = NoVideoLoop;
+
   const MARK = 'data-nvl-mobile-bar';
   const CONTENTS = [
     'svg[aria-label="Instagram"]',
@@ -15,10 +19,9 @@
   // Share of the viewport's width a bar spans.
   const MIN_WIDTH_SHARE = 0.9;
   const MAX_BAR_HEIGHT = 120;
-  const REFRESH_INTERVAL_MS = 500;
   const MOBILE_QUERY = matchMedia('(max-width: 767px)');
 
-  const barAround = (el) => {
+  const barAround = cachedLookup((el) => {
     for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
       const { position } = getComputedStyle(node);
       if (position !== 'fixed' && position !== 'sticky') continue;
@@ -27,7 +30,7 @@
       return isBar ? node : null;
     }
     return null;
-  };
+  });
 
   const markBars = () => {
     if (!MOBILE_QUERY.matches) return;
@@ -37,6 +40,6 @@
     }
   };
 
-  setInterval(markBars, REFRESH_INTERVAL_MS);
+  onTick(markBars);
   MOBILE_QUERY.addEventListener('change', markBars);
 })();
