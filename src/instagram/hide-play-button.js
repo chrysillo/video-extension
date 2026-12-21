@@ -27,6 +27,8 @@
     }
     // Looked for only on screen: it's searched for by what's under a point.
     if (!isOnScreen(video)) return;
+    // Already hidden: no need to search again on every scroll frame.
+    if (hidden.get(video)?.isConnected) return;
     const button = playButtonOf(video);
     if (!button || button === hidden.get(video)) return;
     restore(video);

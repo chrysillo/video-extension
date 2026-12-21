@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const { pointIsOver, togglePlayback, isOwn } = NoVideoLoop;
+  const { pointIsOver, togglePlayback, isOwn, AUDIO_ICON } = NoVideoLoop;
 
   // A clickable element covering less than this share of the video is
   // treated as one of the player's own buttons and left alone.
@@ -34,7 +34,6 @@
 
   // Instagram's mute button is a plain div with no role. Spot it by the
   // speaker icon inside it: a small element holding an audio icon.
-  const AUDIO_ICON = 'svg[aria-label*="audio" i], svg[aria-label*="mute" i], svg[aria-label*="sound" i], svg[aria-label*="volume" i]';
 
   const isAudioControl = (target, video) => {
     for (let el = target; el && !el.contains(video); el = el.parentElement) {

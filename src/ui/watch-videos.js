@@ -1,12 +1,15 @@
 // Keeps overlays on videos up to date. Each overlay registers
-// `{ before, render, forget }`: `before()` runs once at the start of a pass,
-// `render(video)` for every <video> on the page whenever an overlay might
-// need to move, appear or disappear, and `forget(video)` once a video leaves
-// the page. All overlays share one pass, so the page is searched once.
+// `{ before, render, after, forget }`: `before()` runs once at the start of
+// a pass, `render(video)` for every <video> near the viewport whenever an
+// overlay might need to move, appear or disappear, `after()` once at the end
+// of a pass, and `forget(video)` once a video leaves the page. All overlays
+// share one pass. `render` should only read the layout and leave its style
+// changes to `after`, so a pass lays the page out once rather than once per
+// video.
 (() => {
   'use strict';
 
-  const { onMediaEvent, onTick, safely } = NoVideoLoop;
+  const { onMediaEvent, onTick, onDomChange, safely } = NoVideoLoop;
 
   const overlays = [];
   const known = new Set();
@@ -16,6 +19,9 @@
   const near = new Set();
   const leaving = new Set();
   let frame = 0;
+  // Set when videos may have been added: only then is the page searched.
+  // Scrolling alone never adds one.
+  let rescan = true;
   let scheduleRender = null;
 
   const viewport = new IntersectionObserver((entries) => {
@@ -30,6 +36,12 @@
     scheduleRender();
   }, { rootMargin: '200px' });
 
+  const watch = (video) => {
+    if (known.has(video)) return;
+    known.add(video);
+    viewport.observe(video);
+  };
+
   const renderAll = () => {
     frame = 0;
     for (const video of known) {
@@ -41,14 +53,14 @@
       for (const { forget } of overlays) safely(forget, video);
     }
     for (const { before } of overlays) if (before) safely(before);
-    for (const video of document.querySelectorAll('video')) {
-      if (known.has(video)) continue;
-      known.add(video);
-      viewport.observe(video);
+    if (rescan) {
+      rescan = false;
+      document.querySelectorAll('video').forEach(watch);
     }
     for (const video of [...near, ...leaving]) {
       for (const { render } of overlays) safely(render, video);
     }
+    for (const { after } of overlays) if (after) safely(after);
     leaving.clear();
   };
 
@@ -62,7 +74,17 @@
     window.addEventListener('resize', scheduleRender, { passive: true });
     // Sites add and move videos without scrolling (e.g. on first load), so
     // look again every so often too.
-    onTick(scheduleRender);
+    onTick(() => {
+      rescan = true;
+      scheduleRender();
+    });
+    onDomChange((added) => {
+      for (const node of added) {
+        if (node.localName === 'video') watch(node);
+        else node.querySelectorAll('video').forEach(watch);
+      }
+      scheduleRender();
+    });
     for (const type of ['play', 'pause', 'loadstart']) onMediaEvent(type, scheduleRender);
   };
 

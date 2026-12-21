@@ -67,6 +67,6 @@
   };
 
   Object.assign(NoVideoLoop, {
-    centreOf, rectContains, visibleShare, pageElementsAt, isCoveredAt, isBoxCovered,
+    centreOf, rectContains, visibleShare, pageElementsAt, isOpaque, isCoveredAt, isBoxCovered,
   });
 })();

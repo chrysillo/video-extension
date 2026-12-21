@@ -271,6 +271,9 @@ const NoVideoLoop = (() => {
   };
   const isOwn = (el) => ownElements.has(el);
 
+  // The speaker icon in a site's own mute or volume button.
+  const AUDIO_ICON = 'svg[aria-label*="audio" i], svg[aria-label*="mute" i], svg[aria-label*="sound" i], svg[aria-label*="volume" i]';
+
   // Remembers what `find(el)` gave for each element, so the page isn't
   // searched again on every pass. A miss is tried again, up to `tries` times
   // in all, in case the page wasn't ready yet.
@@ -431,6 +434,7 @@ const NoVideoLoop = (() => {
     isOnScreen,
     markOwn,
     isOwn,
+    AUDIO_ICON,
     cachedLookup,
     onDomChange,
     onTick,

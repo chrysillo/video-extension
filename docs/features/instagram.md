@@ -20,6 +20,18 @@ These work the same way as on [Facebook](facebook.md):
 - Looks again 50, 150 and 300 ms after a pause, since Instagram draws the button a moment later, and every 0.5 s.
 - Once the video plays, the element gets its normal look back.
 
+## Nothing over full-size videos
+
+Reels and opened posts (`/reel/`, `/reels/`, `/p/`, `/tv/`), including the viewer the full-video button opens. The feed isn't affected.
+
+- Everything Instagram lays over the video is hidden: account name, Follow, caption, audio, tags, the shade behind them, and the like, comment and ⋯ buttons when they're on top of the video.
+- The volume control stays, as do the extension's own bar and buttons, and Instagram's close, back and next buttons.
+- Things beside the video, such as the buttons and comments in a wide window, are left alone. So are menus, dialogs and solid panels opened over it.
+- Clicking where something was hidden plays or pauses the video.
+- Only visibility changes, so the layout stays the same.
+- Close, back, next and volume are recognised by Instagram's English labels.
+- Has a switch in the popup.
+
 ## Play/pause button
 
 - The first button in the playback bar (see "Playback bar") plays or pauses the video.
@@ -35,6 +47,12 @@ These work the same way as on [Facebook](facebook.md):
 - Looping also stops when:
   - the player loads a different video into the same element (more than 3 s after the button was clicked);
   - the video doesn't start, or the site pauses it before it gets going.
+
+## Copy link button
+
+- A round link button sits at the bottom-left of each video at least 200 px wide, just above the playback bar and in line with its left edge. It shows only while the pointer is over the video.
+- Clicking it copies the post's link (the feed post's own `/p/` or `/reel/` link, or the page's address outside the feed) to the clipboard. The icon turns into a tick for 1.5 s.
+- It floats over the video, so posts keep their original height. It hides on videos less than half visible, and on feed videos while Instagram's post viewer is open.
 
 ## Whole video shown
 
@@ -77,10 +95,9 @@ These work the same way as on [Facebook](facebook.md):
 ## Playback bar
 
 - Videos at least 200 px wide get a bar: the play/pause button, elapsed time, a seek bar, the length, a speed button, a full-video button and the loop button.
-- The bar is never drawn over the video.
-- On feed posts it sits just under the video, full width: the video's frame gets 48 px of space below it, which pushes the likes and caption down. The space is added as soon as Instagram adds the video, whether or not it's on screen. There the bar always shows.
-- Elsewhere (post viewer, Reels, profiles) it goes under the video if that spot is free and on screen, otherwise just above the video if that spot is free. If neither is, there's no bar on that video.
-- It hides where something else covers it, on videos less than half visible, and on feed videos while Instagram's post viewer is open.
+- The bar sits over the bottom of the video (or of its visible part), 8 px in from the left and bottom edges, stopping 52 px short of the right edge so Instagram's volume button stays clear. It shows only while the pointer is over the video.
+- No space is added around the video, so posts keep their original height.
+- It hides on videos less than half visible, and on feed videos while Instagram's post viewer is open.
 - Dragging the seek bar jumps the video to that point.
 - The speed button cycles 1×, 1.25×, 1.5×, 1.75×, 2×. If Instagram resets the speed, the chosen one is put back, until the player loads a different video.
 - The full-video button does what clicking the video did before in-place playback: Instagram opens the video in its own viewer.

@@ -34,6 +34,22 @@ Pages under `/feed/subscriptions` only.
 - Video and Shorts tiles get an ✕ button next to the three dots (see "X buttons").
 - Clicking it picks the menu's "Hide" item.
 
+## Related videos: one-click Not interested
+
+Video pages (`/watch`) only.
+
+- Video tiles in the related list beside or under the video get an ✕ button next to the three dots (see "X buttons").
+- Clicking it marks the video "Not interested".
+- Shorts in the related list are covered by "Shorts tiles" above.
+
+## Home page: one-click Not interested
+
+The home page (`/`) only.
+
+- Video tiles get an ✕ button next to the three dots (see "X buttons").
+- Clicking it marks the video "Not interested".
+- Shorts on the home page are covered by "Shorts tiles" above.
+
 ## No Download button
 
 Every YouTube page.

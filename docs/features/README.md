@@ -23,6 +23,7 @@ Each file lists everything the extension is supposed to do on one site.
 | Tabs never unloaded in the background | ✓ | ✓ | | |
 | Play/pause and loop buttons in the playback bar | | ✓ | | |
 | Nothing in front of a paused video | | ✓ | | |
+| Nothing over full-size videos but the volume | | ✓ | | |
 | Whole video shown, not cropped | | ✓ | | |
 | Double-click doesn't like a post | | ✓ | | |
 | Like count can't be clicked | | ✓ | | |

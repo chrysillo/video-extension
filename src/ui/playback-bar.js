@@ -1,26 +1,25 @@
-// A playback bar just under each video, never over it: the play/pause
-// button, elapsed time, a seek bar, the length, a button that cycles the
-// playback speed, a button that does what a plain click on the video would
-// have (opens Instagram's viewer) and the loop button. Feed posts get room
-// for it under the video. Elsewhere it goes under the video if that spot is
-// free, or above it, and is left out where neither is. Other scripts add
-// their own buttons to either end of the bar with `addBarControl`.
+// A playback bar over the bottom of each video while the pointer is over
+// it: the play/pause button, elapsed time, a seek bar, the length, a button
+// that cycles the playback speed, a button that does what a plain click on
+// the video would have (opens Instagram's viewer) and the loop button. It
+// floats over the page, so no space is added around the video. Other
+// scripts add their own buttons to either end of the bar with
+// `addBarControl`.
 (() => {
   'use strict';
 
   if (!NoVideoLoop.isOn('instagram:playback-bar')) return;
 
   const {
-    watchVideos, visibleShare, isCoveredAt, isOnScreen, onMediaEvent, onDomChange, markOwn,
+    watchVideos, visibleShare, isOnScreen, onMediaEvent, markOwn,
   } = NoVideoLoop;
 
   const BAR_HEIGHT = 32;
   const MARGIN = 8;
-  // Room made under a feed post's video for the bar.
-  const ROOM = BAR_HEIGHT + 2 * MARGIN;
-  // How far a box may differ in size from its video and still be its frame.
-  const SIZE_SLACK = 2;
   const MIN_VIDEO_WIDTH = 200;
+  // Left free at the video's bottom-right corner for Instagram's volume
+  // button.
+  const VOLUME_ROOM = 52;
   const MIN_VISIBLE_SHARE = 0.5;
   const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
@@ -223,42 +222,19 @@
     return { host, update };
   };
 
-  // The frame of a feed post's video: the outermost box around it that is
-  // still the video's size. Null outside feed posts, where a gap under the
-  // video could squash the post viewer's layout.
-  const frameOf = (video) => {
-    const article = video.closest('article');
-    if (!article || video.closest('[role="dialog"]')) return null;
-    const r = video.getBoundingClientRect();
-    let frame = null;
-    for (let el = video.parentElement; el && el !== article; el = el.parentElement) {
-      const b = el.getBoundingClientRect();
-      if (Math.abs(b.width - r.width) > SIZE_SLACK || Math.abs(b.height - r.height) > SIZE_SLACK) break;
-      frame = el;
-    }
-    return frame;
-  };
-
-  // video -> its frame, once room has been made under it
-  const frames = new WeakMap();
-
-  // Pushes what follows a feed video down to make room for the bar under
-  // it. Returns the frame, or null outside feed posts.
-  const makeRoom = (video) => {
-    let frame = frames.get(video);
-    if (!frame?.isConnected || !frame.contains(video)) {
-      frame = frameOf(video);
-      if (!frame) return null;
-      frames.set(video, frame);
-    }
-    const room = `${ROOM}px`;
-    if (frame.style.marginBottom !== room) frame.style.setProperty('margin-bottom', room, 'important');
-    return frame;
-  };
+  // Style changes found during a pass, made together at its end so the
+  // page is laid out once per pass rather than once per video.
+  const writes = [];
 
   const hide = (entry) => {
-    if (entry) entry.host.style.display = 'none';
+    if (entry && entry.host.style.display !== 'none') writes.push(() => { entry.host.style.display = 'none'; });
   };
+
+  // Where the pointer is: the bar shows only while it's over the video.
+  let pointerX = -1;
+  let pointerY = -1;
+  const isPointerIn = (r) =>
+    pointerX >= r.left && pointerX <= r.right && pointerY >= r.top && pointerY <= r.bottom;
 
   // The dialog open over the page, if any, found once per pass.
   let openDialog = null;
@@ -267,16 +243,16 @@
       .find((d) => d.getBoundingClientRect().width > 0) ?? null;
   };
 
+  const after = () => {
+    for (const write of writes) write();
+    writes.length = 0;
+  };
+
   const render = (video) => {
     const rect = video.getBoundingClientRect();
-    let entry = bars.get(video);
-    if (rect.width < MIN_VIDEO_WIDTH) {
-      hide(entry);
-      return;
-    }
-    // Made for every feed video, seen or not.
-    const frame = makeRoom(video);
-    if (!isOnScreen(video) || visibleShare(video) < MIN_VISIBLE_SHARE) {
+    const entry = bars.get(video);
+    if (rect.width < MIN_VIDEO_WIDTH || !isPointerIn(rect) ||
+        !isOnScreen(video) || visibleShare(video) < MIN_VISIBLE_SHARE) {
       hide(entry);
       return;
     }
@@ -287,56 +263,47 @@
       return;
     }
 
-    const box = frame ? frame.getBoundingClientRect() : rect;
-    const left = box.left;
-    const width = box.width;
-    const isClear = (top) => {
-      const midY = top + BAR_HEIGHT / 2;
-      return top >= 0 && top + BAR_HEIGHT <= window.innerHeight &&
-        [left + 4, left + width / 2, left + width - 4].every((x) => !isCoveredAt(video, x, midY));
-    };
-    // Under the video; above it where the spot under it is taken. Never
-    // over it.
-    const below = box.bottom + MARGIN;
-    const above = box.top - MARGIN - BAR_HEIGHT;
-    let top = null;
-    if (frame || isClear(below)) top = below;
-    else if (isClear(above)) top = above;
-    if (top === null) {
-      hide(entry);
-      return;
-    }
+    // Over the bottom of the video's visible part, so the page's layout
+    // never changes, stopping short of the volume button on the right.
+    const bottom = Math.min(rect.bottom, window.innerHeight);
+    const left = rect.left + MARGIN;
+    const width = rect.width - MARGIN - VOLUME_ROOM;
+    const top = bottom - MARGIN - BAR_HEIGHT;
 
-    if (!entry) {
-      entry = createBar(video);
-      bars.set(video, entry);
-    }
-    const { host } = entry;
-    if (!host.isConnected) document.documentElement.append(host);
-    host.style.width = `${width}px`;
-    host.style.left = `${left}px`;
-    host.style.top = `${top}px`;
-    host.style.display = 'block';
-    entry.update();
-  };
-
-  // Make room under feed videos as soon as Instagram adds them, before
-  // they're drawn, rather than on the next render.
-  onDomChange((added) => {
-    for (const node of added) {
-      const videos = node.localName === 'video' ? [node] : node.querySelectorAll('video');
-      for (const video of videos) {
-        if (video.getBoundingClientRect().width >= MIN_VIDEO_WIDTH) makeRoom(video);
+    const shown = entry ?? createBar(video);
+    if (!entry) bars.set(video, shown);
+    const { host, update } = shown;
+    writes.push(() => {
+      if (!host.isConnected) document.documentElement.append(host);
+      host.style.width = `${width}px`;
+      host.style.left = `${left}px`;
+      host.style.top = `${top}px`;
+      // Kept current by the video's own events while shown.
+      if (host.style.display !== 'block') {
+        host.style.display = 'block';
+        update();
       }
-    }
-  });
+    });
+  };
 
   const forget = (video) => {
     bars.get(video)?.host.remove();
     bars.delete(video);
   };
 
-  watchVideos({ before, render, forget });
+  const scheduleRender = watchVideos({ before, render, after, forget });
+  // Pointer events on the bar itself are stopped at its host, so listen
+  // on the way down.
+  window.addEventListener('pointermove', (e) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    scheduleRender();
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerleave', () => {
+    pointerX = -1;
+    pointerY = -1;
+    scheduleRender();
+  });
   for (const type of ['timeupdate', 'play', 'pause']) onMediaEvent(type, (video) => bars.get(video)?.update());
   for (const type of ['ratechange', 'loadedmetadata', 'play']) onMediaEvent(type, applyChosenSpeed);
 
