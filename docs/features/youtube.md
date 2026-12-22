@@ -38,7 +38,7 @@ Pages under `/feed/subscriptions` only.
 
 Video pages (`/watch`) only.
 
-- Video tiles in the related list beside or under the video get an ✕ button next to the three dots (see "X buttons").
+- Video tiles in the related list beside or under the video get an ✕ button just after the three dots (see "X buttons").
 - Clicking it marks the video "Not interested".
 - Shorts in the related list are covered by "Shorts tiles" above.
 
@@ -70,7 +70,7 @@ Used by the features above; does nothing by itself.
 
 Used by the one-click features above; does nothing by itself.
 
-- An ✕ button is added just before the tile's three-dots button. The three dots stay and work as before.
+- An ✕ button is added just before the tile's three-dots button, or just after it on related videos. The three dots stay and work as before.
 - The three-dots button is the tile's button without text that isn't over the thumbnail.
 - The ✕ shows the item's name as a tooltip.
 - The ✕ is dark in YouTube's light theme and light in its dark theme.

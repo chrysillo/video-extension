@@ -3,12 +3,13 @@
 // youtubeMenu.pick); the three dots keep working as before. Each feature
 // says which tiles, on which pages, and which item.
 //
-// addYouTubeXButton({ name, tiles, pages, items, title })
+// addYouTubeXButton({ name, tiles, pages, items, title, afterMenu })
 // - name: short id, used for the button's class.
 // - tiles: selector for the tiles that get an X.
 // - pages: optional test of location.pathname; all pages when left out.
 // - items: menu item labels to pick, first match wins.
 // - title: tooltip on the X.
+// - afterMenu: true puts the X after the three dots instead of before.
 (() => {
   'use strict';
 
@@ -16,7 +17,7 @@
 
   // Buttons over the thumbnail (Watch later, Add to queue) aren't the menu.
   const NOT_MENU = 'a, yt-thumbnail-view-model, ytd-thumbnail';
-  // The wrapper around the three-dots button that the X goes in front of.
+  // The wrapper around the three-dots button that the X goes next to.
   const WRAPPERS = 'button-view-model, yt-button-shape, ytd-menu-renderer, yt-icon-button';
 
   let styled = false;
@@ -43,7 +44,7 @@
     button.textContent.trim() === '' &&
     !button.parentElement?.closest(NOT_MENU);
 
-  const addYouTubeXButton = ({ name, tiles, pages = () => true, items, title }) => {
+  const addYouTubeXButton = ({ name, tiles, pages = () => true, items, title, afterMenu = false }) => {
     const kind = `nvl-x-${name}`;
     const labels = items.map((label) => label.toLowerCase());
     const rule = ({ text }) => labels.includes(text.toLowerCase());
@@ -61,7 +62,8 @@
         if (!anchor.parentElement || !anchor.closest(tiles)) continue;
         const x = createXButton({ kind, title, onClick: () => youtubeMenu.pick(button, rule) });
         added.set(button, x);
-        anchor.before(x);
+        if (afterMenu) anchor.after(x);
+        else anchor.before(x);
       }
     };
 
