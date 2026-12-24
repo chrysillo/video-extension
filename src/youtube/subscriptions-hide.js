@@ -1,5 +1,5 @@
-// On the Subscriptions page, the three-dots button on video and Shorts
-// tiles becomes an X that hides the video in one click.
+// On the Subscriptions page, video and Shorts tiles get an X below the
+// three-dots button that hides the video in one click.
 NoVideoLoop.addYouTubeXButton({
   name: 'subscriptions-hide',
   tiles: 'ytd-rich-item-renderer, ytd-grid-video-renderer, ytd-video-renderer, ' +

@@ -23,7 +23,7 @@ Pages under `/shorts/` only.
 
 Shorts tiles in the home feed, shelves and search results; not on the Subscriptions page (see below).
 
-- Shorts tiles get an ✕ button next to the three dots (see "X buttons").
+- Shorts tiles get an ✕ button below the three dots (see "X buttons").
 - Clicking it marks the Short "Not interested".
 - Three-dots menus on regular videos are left alone.
 
@@ -31,14 +31,14 @@ Shorts tiles in the home feed, shelves and search results; not on the Subscripti
 
 Pages under `/feed/subscriptions` only.
 
-- Video and Shorts tiles get an ✕ button next to the three dots (see "X buttons").
+- Video and Shorts tiles get an ✕ button below the three dots (see "X buttons").
 - Clicking it picks the menu's "Hide" item.
 
 ## Related videos: one-click Not interested
 
 Video pages (`/watch`) only.
 
-- Video tiles in the related list beside or under the video get an ✕ button just after the three dots (see "X buttons").
+- Video tiles in the related list beside or under the video get an ✕ button below the three dots (see "X buttons").
 - Clicking it marks the video "Not interested".
 - Shorts in the related list are covered by "Shorts tiles" above.
 
@@ -46,7 +46,7 @@ Video pages (`/watch`) only.
 
 The home page (`/`) only.
 
-- Video tiles get an ✕ button next to the three dots (see "X buttons").
+- Video tiles get an ✕ button below the three dots (see "X buttons").
 - Clicking it marks the video "Not interested".
 - Shorts on the home page are covered by "Shorts tiles" above.
 
@@ -70,7 +70,7 @@ Used by the features above; does nothing by itself.
 
 Used by the one-click features above; does nothing by itself.
 
-- An ✕ button is added just before the tile's three-dots button, or just after it on related videos. The three dots stay and work as before.
+- An ✕ button is added just below the tile's three-dots button, in the bottom right corner of the tile. The three dots stay and work as before.
 - The three-dots button is the tile's button without text that isn't over the thumbnail.
 - The ✕ shows the item's name as a tooltip.
 - The ✕ is dark in YouTube's light theme and light in its dark theme.

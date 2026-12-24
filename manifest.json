@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Video Loop",
-  "version": "1.37.0",
+  "version": "1.37.1",
   "description": "Stops videos looping on Facebook, Instagram, YouTube and X, plus page tweaks you can switch on and off.",
   "action": {
     "default_title": "No Video Loop",

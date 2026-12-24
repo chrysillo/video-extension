@@ -1,15 +1,14 @@
-// Adds an X button next to the three-dots button on a kind of video tile.
+// Adds an X button below the three-dots button on a kind of video tile.
 // The X picks one item from the tile's menu in a single click (see
 // youtubeMenu.pick); the three dots keep working as before. Each feature
 // says which tiles, on which pages, and which item.
 //
-// addYouTubeXButton({ name, tiles, pages, items, title, afterMenu })
+// addYouTubeXButton({ name, tiles, pages, items, title })
 // - name: short id, used for the button's class.
 // - tiles: selector for the tiles that get an X.
 // - pages: optional test of location.pathname; all pages when left out.
 // - items: menu item labels to pick, first match wins.
 // - title: tooltip on the X.
-// - afterMenu: true puts the X after the three dots instead of before.
 (() => {
   'use strict';
 
@@ -34,6 +33,11 @@
         vertical-align: middle;
       }
       html[dark] .${X_BUTTON_CLASS} { color: #f1f1f1; }
+      /* Shorts tiles cut off what is taller than the text, which the X under
+         the three dots is when the title is one line. */
+      :is(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2) :has(> * > .${X_BUTTON_CLASS}) {
+        overflow: visible;
+      }
     `);
   };
 
@@ -44,7 +48,7 @@
     button.textContent.trim() === '' &&
     !button.parentElement?.closest(NOT_MENU);
 
-  const addYouTubeXButton = ({ name, tiles, pages = () => true, items, title, afterMenu = false }) => {
+  const addYouTubeXButton = ({ name, tiles, pages = () => true, items, title }) => {
     const kind = `nvl-x-${name}`;
     const labels = items.map((label) => label.toLowerCase());
     const rule = ({ text }) => labels.includes(text.toLowerCase());
@@ -62,8 +66,7 @@
         if (!anchor.parentElement || !anchor.closest(tiles)) continue;
         const x = createXButton({ kind, title, onClick: () => youtubeMenu.pick(button, rule) });
         added.set(button, x);
-        if (afterMenu) anchor.after(x);
-        else anchor.before(x);
+        anchor.after(x);
       }
     };
 

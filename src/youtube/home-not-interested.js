@@ -1,4 +1,4 @@
-// On the home page, the three-dots button on video tiles becomes an X that
+// On the home page, video tiles get an X below the three-dots button that
 // marks the video "Not interested" in one click.
 NoVideoLoop.addYouTubeXButton({
   name: 'home-not-interested',
