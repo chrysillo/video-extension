@@ -26,7 +26,7 @@
   // Room between the post and the panel, where the close button goes.
   const GAP = 56;
   // The viewer is shown as normal if its comments aren't found by then.
-  const GIVE_UP_MS = 3000;
+  const GIVE_UP_MS = 8000;
   // Images at least this wide are the post's, not profile pictures.
   const MIN_MEDIA_WIDTH = 200;
   const MIN_VISIBLE_SHARE = 0.5;
@@ -91,7 +91,9 @@
   // post it's for and the dialogs that were already open, and `root` when
   // the viewer itself is already known.
   let opening = null;
-  // The viewer now shown as a panel: { source, dialog, root, panel }.
+  // The viewer now shown as a panel: { source, dialog, root, panel }, with
+  // `before` and `deadline` carried over from `opening`.
+  // Until the deadline, Instagram may still swap it for the one asked for.
   let docked = null;
   // Feed videos that were playing when the comments were opened -> whether
   // Instagram has tried to pause them since.
@@ -134,8 +136,9 @@
   };
 
   const rememberPlace = (source) => {
-    feedBox = null;
-    place = { source, top: source.getBoundingClientRect().top, y: window.scrollY };
+    // Already in Instagram's scrolling box when going from post to post.
+    if (!feedBox?.contains(source)) feedBox = null;
+    place = { source, top: source.getBoundingClientRect().top, y: feedBox?.scrollTop ?? window.scrollY };
   };
 
   // Follows the user's scrolling while the panel is open. Instagram moves
@@ -304,7 +307,7 @@
     markPath(panel, root);
     document.documentElement.append(closeButton);
     viewerPath = location.pathname;
-    docked = { source, dialog, root, panel };
+    docked = { source, dialog, root, panel, before: opening.before, deadline: opening.deadline };
     opening = null;
   };
 
@@ -338,19 +341,22 @@
     if (docked) {
       const { source, dialog, root, panel } = docked;
       if (dialog.isConnected && panel.isConnected) return;
-      if (!dialog.isConnected) {
+      const isSwapped = !isClosing() && source.isConnected && performance.now() < docked.deadline;
+      if (!dialog.isConnected && !isSwapped) {
         closed();
         return;
       }
-      // Instagram has drawn the comments afresh.
+      // Instagram has drawn the comments afresh, or in a new viewer.
       clearMarks();
-      docked = null;
       opening = {
         source,
-        root,
-        before: new Set([...document.querySelectorAll('[role="dialog"]')].filter((d) => d !== dialog && !d.contains(dialog))),
+        root: dialog.isConnected ? root : null,
+        before: dialog.isConnected
+          ? new Set([...document.querySelectorAll('[role="dialog"]')].filter((d) => d !== dialog && !d.contains(dialog)))
+          : docked.before,
         deadline: performance.now() + GIVE_UP_MS,
       };
+      docked = null;
     }
     if (!opening) return;
 
@@ -372,7 +378,9 @@
   onCommentsClick((button) => {
     const source = button.closest('article');
     if (!source || NoVideoLoop.sidePanel?.contains(button)) return;
-    if (location.pathname !== '/' && !docked) return;
+    // The address is still the last post's just after closing it.
+    const justClosed = performance.now() < blockUntil && isOnFeed();
+    if (location.pathname !== '/' && !docked && !justClosed) return;
     if (!hasRoom(source)) {
       if (docked) release({ pause: true });
       return;

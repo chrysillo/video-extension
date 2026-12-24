@@ -77,6 +77,7 @@ const NVL_SITES = [
       ['src/user-loop.js', null],
       ['src/no-autoplay.js', 'no-autoplay'],
       ['src/instagram/one-video-at-a-time.js', 'one-video-at-a-time'],
+      ['src/instagram/action-counts.js', null],
       ['src/instagram/comments-button.js', null],
       ['src/instagram/no-comments-autoplay.js', 'no-comments-autoplay'],
       ['src/ui/geometry.js', null],

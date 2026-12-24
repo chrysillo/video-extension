@@ -29,7 +29,7 @@ test('story links give the story owner, but not highlights', () => {
   assert.equal(storyOwnerOfLink(link('https://example.com/stories/natgeo/')), null);
 });
 
-const likes = () => createPage().load('src/core.js', 'src/instagram/no-likes-list.js').api;
+const likes = () => createPage().load('src/core.js', 'src/instagram/action-counts.js', 'src/instagram/no-likes-list.js').api;
 
 test('like-count text is recognised', () => {
   const { LIKES_TEXT } = likes();
@@ -57,9 +57,10 @@ test('bare counts are recognised, with any thousands separator', () => {
 
 // Presses the button at a point where the post's video then opens.
 const openPostWith = (icon) => {
-  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/comments-button.js', 'src/instagram/no-comments-autoplay.js');
+  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/action-counts.js', 'src/instagram/comments-button.js', 'src/instagram/no-comments-autoplay.js');
   const button = page.child(page.body);
-  button.closest = () => button;
+  button.textContent = '';
+  button.closest = (selector) => (selector === 'article' ? null : button);
   button.matches = () => false;
   button.querySelector = (selector) => (selector.includes(`"${icon}"`) ? {} : null);
   page.windowEvent('pointerdown', { clientX: 200, clientY: 200 });

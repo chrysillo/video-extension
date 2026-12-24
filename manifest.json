@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Video Loop",
-  "version": "1.36.0",
+  "version": "1.36.1",
   "description": "Stops videos looping on Facebook, Instagram, YouTube and X, plus page tweaks you can switch on and off.",
   "action": {
     "default_title": "No Video Loop",
@@ -60,6 +60,7 @@
         "src/user-loop.js",
         "src/no-autoplay.js",
         "src/instagram/one-video-at-a-time.js",
+        "src/instagram/action-counts.js",
         "src/instagram/comments-button.js",
         "src/instagram/no-comments-autoplay.js",
         "src/ui/geometry.js",
