@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const { onMediaEvent, addPlayGuard, blockMediaAttribute, userWantsToPlay } = NoVideoLoop;
+  const { onMediaEvent, addPlayGuard, pauseMedia, blockMediaAttribute, userWantsToPlay } = NoVideoLoop;
 
   // Videos the user started. Cleared on pause so that scrolling away and
   // back doesn't resume playback by itself.
@@ -23,7 +23,7 @@
 
   // Backup for playback started by anything other than play().
   onMediaEvent('play', (media) => {
-    if (!isAllowed(media)) media.pause();
+    if (!isAllowed(media)) pauseMedia(media);
   });
 
   onMediaEvent('pause', (media) => userStarted.delete(media));

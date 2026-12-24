@@ -13,7 +13,8 @@
   // Instagram's feed is "/", Facebook's is "/" or "/home.php".
   const HOME_FEED_PATHS = ['/', '/home.php'];
 
-  const isHomeFeed = () => HOME_FEED_PATHS.includes(location.pathname);
+  // The address changes while a post's comments are open beside the feed.
+  const isHomeFeed = () => HOME_FEED_PATHS.includes(location.pathname) || Boolean(NoVideoLoop.sidePanel);
 
   // Sites layer overlays above the <video>, so the click target is
   // rarely the video itself. Walk up until a video sits under the cursor.

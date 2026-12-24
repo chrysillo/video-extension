@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const { onMediaEvent, addPlayGuard, userIsInteracting } = NoVideoLoop;
+  const { onMediaEvent, addPlayGuard, pauseMedia, userIsInteracting } = NoVideoLoop;
 
   // Videos that have reached the end and shouldn't restart on their own.
   const finished = new WeakSet();
@@ -13,7 +13,7 @@
     // The user asked for this one to loop.
     if (media.loop) return;
     finished.add(media);
-    if (!media.paused) media.pause();
+    if (!media.paused) pauseMedia(media);
   };
 
   addPlayGuard((media) => {
@@ -28,7 +28,7 @@
   onMediaEvent('play', (media) => {
     if (!finished.has(media)) return;
     if (userIsInteracting()) finished.delete(media);
-    else media.pause();
+    else pauseMedia(media);
   });
 
   // Players reuse <video> elements; a new source means a fresh video.

@@ -105,7 +105,8 @@
     // Elements already stripped of their shade no longer show one, so they
     // stay in for as long as they're on the page.
     const shades = new Set();
-    if (VIEWER_PATH.test(location.pathname)) {
+    // With comments in a side panel, the videos showing are the feed's.
+    if (VIEWER_PATH.test(location.pathname) && !NoVideoLoop.sidePanel) {
       for (const el of marked.get(SHADE_MARK)) if (el.isConnected) shades.add(el);
       for (const video of document.querySelectorAll('video')) {
         if (isOnScreen(video) && video.getBoundingClientRect().width >= MIN_VIDEO_WIDTH) {

@@ -209,3 +209,17 @@ test('cachedLookup remembers a hit and gives up on misses after the set tries', 
   for (let i = 0; i < 5; i++) assert.equal(never(el), null);
   assert.equal(misses, 3);
 });
+
+test("a pause guard stops the page's pause but not the user's", () => {
+  const page = setup();
+  const video = page.video();
+  page.api.togglePlayback(video);
+  page.api.addPauseGuard((media) => media === video);
+  video.pause();
+  assert.equal(video.paused, false);
+  assert.equal(page.api.pageThinksPaused(video), true);
+  page.api.togglePlayback(video);
+  assert.equal(video.paused, true);
+  page.api.togglePlayback(video);
+  assert.equal(page.api.pageThinksPaused(video), false);
+});

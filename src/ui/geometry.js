@@ -66,7 +66,12 @@
     return points.some(([x, y]) => isCoveredAt(video, x, y));
   };
 
+  // The dialog open over the page, if any, leaving out one shown as a side
+  // panel.
+  const findOpenDialog = () => [...document.querySelectorAll('[role="dialog"]')]
+    .find((d) => !NoVideoLoop.sidePanel?.contains(d) && d.getBoundingClientRect().width > 0) ?? null;
+
   Object.assign(NoVideoLoop, {
-    centreOf, rectContains, visibleShare, pageElementsAt, isOpaque, isCoveredAt, isBoxCovered,
+    centreOf, rectContains, visibleShare, pageElementsAt, isOpaque, isCoveredAt, isBoxCovered, findOpenDialog,
   });
 })();

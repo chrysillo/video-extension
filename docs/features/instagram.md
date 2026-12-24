@@ -12,12 +12,30 @@ These work the same way as on [Facebook](facebook.md):
 - Feed videos play in place (home feed `/` only)
 - Tabs stay loaded (see [Browser (background)](background.md))
 
+## One video at a time
+
+- Starting a video pauses the one that was playing, also while a post's comments are open beside the feed.
+- A video that Instagram tries to start by itself doesn't pause anything.
+
 ## Comments button doesn't start the video
 
 - Opening a post with its comments button leaves the video paused, even when the post opens with the video under the pointer.
 - Clicking the video, the space bar or the play button then plays it as usual.
 - Opening a post any other way, such as the full-video button or a thumbnail, isn't affected.
 - Relies on Instagram's English label.
+
+## Comments open beside the feed
+
+- On the home feed, a post's comments button opens just its comments, in a panel at the right of the window. The post's photo or video isn't shown a second time.
+- The feed stays visible and its layout doesn't move. A video that was playing keeps playing, even if Instagram tries to pause it. So does one started while the panel is open or just after it closes.
+- Clicking the video, the space bar, the playback bar and the copy link button work as usual while the panel is open.
+- It's Instagram's own comments column, so replying and liking work as before.
+- The extension's own ✕ beside the panel, or Esc, closes it. If Instagram doesn't close the viewer, it's shown in full instead.
+- Closing the panel leaves the feed where the user last scrolled to, instead of at the top or back at the post the comments belong to. Instagram can't scroll the page by itself while the comments close or for 2.5 s after.
+- The full-video button closes the panel's layout and shows the full viewer.
+- The panel is 320 to 420 px wide. Without room for it beside the post, Instagram's viewer opens as normal, as it does if the comments aren't found within 3 s.
+- Relies on Instagram's English labels.
+- Has a switch in the popup.
 
 ## Nothing in front of a paused video
 
@@ -26,6 +44,7 @@ These work the same way as on [Facebook](facebook.md):
 - It's found as the largest element (24 px wide or more, at most 40% of the video's width) centred on the video, within 8 px.
 - Looks again 50, 150 and 300 ms after a pause, since Instagram draws the button a moment later, and every 0.5 s.
 - Once the video plays, the element gets its normal look back.
+- It's also hidden on a video that kept playing when its comments were opened, where Instagram draws the button because it takes the video for paused.
 
 ## Nothing over full-size videos
 

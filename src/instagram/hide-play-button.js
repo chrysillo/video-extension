@@ -6,7 +6,7 @@
 
   if (!NoVideoLoop.isOn('instagram:hide-play-button')) return;
 
-  const { watchVideos, playButtonOf, onMediaEvent, isOnScreen } = NoVideoLoop;
+  const { watchVideos, playButtonOf, onMediaEvent, isOnScreen, pageThinksPaused } = NoVideoLoop;
 
   // Instagram draws its play button a moment after the pause, so look again
   // shortly after.
@@ -21,7 +21,8 @@
   };
 
   const render = (video) => {
-    if (!video.paused) {
+    // Instagram also shows it on a video it has failed to pause.
+    if (!pageThinksPaused(video)) {
       restore(video);
       return;
     }

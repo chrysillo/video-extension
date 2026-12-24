@@ -57,7 +57,7 @@ test('bare counts are recognised, with any thousands separator', () => {
 
 // Presses the button at a point where the post's video then opens.
 const openPostWith = (icon) => {
-  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/no-comments-autoplay.js');
+  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/comments-button.js', 'src/instagram/no-comments-autoplay.js');
   const button = page.child(page.body);
   button.closest = () => button;
   button.matches = () => false;
@@ -79,4 +79,19 @@ test('opening a post with another button still starts the video', async () => {
   const { video } = openPostWith('Expand');
   await video.play();
   assert.equal(video.paused, false);
+});
+
+test('starting a video pauses the one playing, even if page pauses are ignored', async () => {
+  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/one-video-at-a-time.js');
+  const [first, second] = [page.video(), page.video()];
+  page.api.addPauseGuard(() => true);
+  page.api.togglePlayback(first);
+  await assert.rejects(second.play());
+  assert.equal(first.paused, false);
+  page.api.togglePlayback(second);
+  assert.equal(first.paused, true);
+  assert.equal(second.paused, false);
+  page.api.togglePlayback(first);
+  assert.equal(second.paused, true);
+  assert.equal(first.paused, false);
 });

@@ -8,7 +8,7 @@
 
   if (window.top !== window) return;
 
-  const { watchVideos, visibleShare, isOnScreen, markOwn } = NoVideoLoop;
+  const { watchVideos, visibleShare, isOnScreen, markOwn, findOpenDialog } = NoVideoLoop;
 
   const SIZE = 28;
   // The playback bar sits 8 px in from the video's bottom-left corner and is
@@ -120,8 +120,7 @@
 
   let openDialog = null;
   const before = () => {
-    openDialog = [...document.querySelectorAll('[role="dialog"]')]
-      .find((d) => d.getBoundingClientRect().width > 0) ?? null;
+    openDialog = findOpenDialog();
   };
 
   const after = () => {

@@ -11,7 +11,7 @@
   if (!NoVideoLoop.isOn('instagram:playback-bar')) return;
 
   const {
-    watchVideos, visibleShare, isOnScreen, onMediaEvent, markOwn,
+    watchVideos, visibleShare, isOnScreen, onMediaEvent, markOwn, findOpenDialog,
   } = NoVideoLoop;
 
   const BAR_HEIGHT = 32;
@@ -239,8 +239,7 @@
   // The dialog open over the page, if any, found once per pass.
   let openDialog = null;
   const before = () => {
-    openDialog = [...document.querySelectorAll('[role="dialog"]')]
-      .find((d) => d.getBoundingClientRect().width > 0) ?? null;
+    openDialog = findOpenDialog();
   };
 
   const after = () => {

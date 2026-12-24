@@ -47,6 +47,28 @@ const NoVideoLoop = (() => {
     playGuards.push(guard);
   };
 
+  // ---- pause() guards ------------------------------------------------------
+  // A guard receives the media element and returns true to ignore the page's
+  // pause(). The extension's own pauses use `pauseMedia`, which always works.
+  const pauseGuards = [];
+  // Playing media whose last pause() was ignored: the page takes these for
+  // paused until they next really pause.
+  const ignoredPauses = new WeakSet();
+  onMediaEvent('pause', (media) => ignoredPauses.delete(media));
+  const origPause = proto.pause;
+  proto.pause = function (...args) {
+    if (!this.paused && pauseGuards.some((guard) => guard(this))) {
+      ignoredPauses.add(this);
+      return undefined;
+    }
+    return origPause.apply(this, args);
+  };
+  const addPauseGuard = (guard) => {
+    pauseGuards.push(guard);
+  };
+  const pauseMedia = (media) => origPause.call(media);
+  const pageThinksPaused = (media) => media.paused || ignoredPauses.has(media);
+
   // ---- Boolean attributes that are forced off ------------------------------
   // Each blocked attribute maps to the elements the user has switched it on
   // for (e.g. with the loop button). Everywhere else it stays off, whatever
@@ -205,11 +227,14 @@ const NoVideoLoop = (() => {
     requestedPlays.set(media, performance.now());
   };
 
+  const playJustRequested = (media) =>
+    performance.now() - (requestedPlays.get(media) ?? -Infinity) < INTENT_WINDOW_MS;
+
   // True if the user has just clicked on this video, or pressed a play key
   // while focused on it or its player, or used one of our buttons on it.
   const userWantsToPlay = (media) => {
     const now = performance.now();
-    if (now - (requestedPlays.get(media) ?? -Infinity) < INTENT_WINDOW_MS) return true;
+    if (playJustRequested(media)) return true;
     if (lastPointer && now - lastPointer.time < INTENT_WINDOW_MS &&
         pointIsOver(media, lastPointer.x, lastPointer.y)) {
       return true;
@@ -228,7 +253,7 @@ const NoVideoLoop = (() => {
   // Pause a playing video, or play a paused one at the user's request.
   const togglePlayback = (media) => {
     if (!media.paused) {
-      media.pause();
+      pauseMedia(media);
       return;
     }
     if (media.duration - media.currentTime < RESTART_MARGIN_SECONDS) media.currentTime = 0;
@@ -432,6 +457,9 @@ const NoVideoLoop = (() => {
     // Set while one of our controls passes a click on to the page, so the
     // in-place playback lets it through to the site.
     passNextClick: false,
+    // The site's dialog that is being shown as a panel beside the page, if
+    // any. The page behind it still works as if no dialog were open.
+    sidePanel: null,
     RESTART_MARGIN_SECONDS,
     togglePlayback,
     safely,
@@ -450,6 +478,9 @@ const NoVideoLoop = (() => {
     isMedia,
     onMediaEvent,
     addPlayGuard,
+    addPauseGuard,
+    pauseMedia,
+    pageThinksPaused,
     blockMediaAttribute,
     allowUserToggle,
     setAllowed,
@@ -457,6 +488,7 @@ const NoVideoLoop = (() => {
     userWantsToPlay,
     forgetPointer,
     requestPlay,
+    playJustRequested,
     visibleRect,
     pointIsOver,
   };
