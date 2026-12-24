@@ -314,7 +314,7 @@
   // Closes the viewer the way Instagram does: its own close button, then
   // Esc. If neither works, the full viewer is shown as normal rather than
   // leaving a panel that can't be closed.
-  closeInner.addEventListener('click', () => {
+  const closeComments = () => {
     if (!docked) return;
     markClosing();
     const { dialog, panel } = docked;
@@ -335,7 +335,8 @@
     }
     button.click();
     setTimeout(pressEscape, CLOSE_WAIT_MS);
-  });
+  };
+  closeInner.addEventListener('click', closeComments);
 
   const update = () => {
     if (docked) {
@@ -434,4 +435,6 @@
 
   onDomChange(update);
   onTick(update);
+
+  Object.assign(NoVideoLoop, { closeComments });
 })();

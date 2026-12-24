@@ -25,6 +25,7 @@ Each file lists everything the extension is supposed to do on one site.
 | One video plays at a time | | ✓ | | |
 | Comments button doesn't start the video | | ✓ | | |
 | Comments open beside the feed | | ✓ | | |
+| Clicking the feed closes the comments | | ✓ | | |
 | Nothing in front of a paused video | | ✓ | | |
 | Nothing over full-size videos but the volume | | ✓ | | |
 | Whole video shown, not cropped | | ✓ | | |

@@ -37,6 +37,13 @@ These work the same way as on [Facebook](facebook.md):
 - Relies on Instagram's English labels.
 - Has a switch in the popup.
 
+## Clicking the feed closes the comments
+
+- With comments open beside the feed, clicking a photo, a caption or an empty part of the feed closes them.
+- Clicking a video still plays or pauses it, and buttons and links still work. The comments stay open.
+- Clicking another post's comments button switches to that post's comments.
+- Clicks in the comments, and in menus opened from them, don't close them. Nor does selecting text that ends over the feed.
+
 ## Nothing in front of a paused video
 
 - Instagram's round play button over the middle of a paused video is made invisible, so nothing covers the picture.
