@@ -153,6 +153,12 @@ const NoVideoLoop = (() => {
     }
   }, true);
 
+  // Stop the last press counting as a click on a video that has since
+  // appeared under the pointer.
+  const forgetPointer = () => {
+    lastPointer = null;
+  };
+
   // The part of `el` the user can actually see, or null if none of it.
   // Carousels stack their slides in the same place and clip the off-screen
   // ones with `overflow`, so the element's own box isn't enough.
@@ -449,6 +455,7 @@ const NoVideoLoop = (() => {
     setAllowed,
     userIsInteracting,
     userWantsToPlay,
+    forgetPointer,
     requestPlay,
     visibleRect,
     pointIsOver,

@@ -12,6 +12,13 @@ These work the same way as on [Facebook](facebook.md):
 - Feed videos play in place (home feed `/` only)
 - Tabs stay loaded (see [Browser (background)](background.md))
 
+## Comments button doesn't start the video
+
+- Opening a post with its comments button leaves the video paused, even when the post opens with the video under the pointer.
+- Clicking the video, the space bar or the play button then plays it as usual.
+- Opening a post any other way, such as the full-video button or a thumbnail, isn't affected.
+- Relies on Instagram's English label.
+
 ## Nothing in front of a paused video
 
 - Instagram's round play button over the middle of a paused video is made invisible, so nothing covers the picture.

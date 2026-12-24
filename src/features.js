@@ -39,6 +39,7 @@ const NVL_SITES = [
     features: [
       { id: 'no-loop', label: 'No looping or replay' },
       { id: 'no-autoplay', label: 'No autoplay' },
+      { id: 'no-comments-autoplay', label: "Comments button doesn't start the video" },
       { id: 'inline-playback', label: 'Feed videos play in place' },
       { id: 'always-visible', label: 'Keep playing in background tabs' },
       { id: 'always-focused', label: 'Window always seems focused' },
@@ -73,6 +74,7 @@ const NVL_SITES = [
       ['src/always-focused.js', 'always-focused'],
       ['src/user-loop.js', null],
       ['src/no-autoplay.js', 'no-autoplay'],
+      ['src/instagram/no-comments-autoplay.js', 'no-comments-autoplay'],
       ['src/ui/geometry.js', null],
       ['src/ui/watch-videos.js', null],
       ['src/instagram/play-button.js', null],

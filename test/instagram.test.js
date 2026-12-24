@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createPage } = require('./page');
+const { createPage, INSTAGRAM_CORE } = require('./page');
 
 const link = (href) => ({ href });
 
@@ -53,4 +53,30 @@ test('bare counts are recognised, with any thousands separator', () => {
   for (const text of ['', 'K', '2 days', '#1']) {
     assert.doesNotMatch(text, BARE_COUNT, JSON.stringify(text));
   }
+});
+
+// Presses the button at a point where the post's video then opens.
+const openPostWith = (icon) => {
+  const page = createPage().load(...INSTAGRAM_CORE, 'src/instagram/no-comments-autoplay.js');
+  const button = page.child(page.body);
+  button.closest = () => button;
+  button.matches = () => false;
+  button.querySelector = (selector) => (selector.includes(`"${icon}"`) ? {} : null);
+  page.windowEvent('pointerdown', { clientX: 200, clientY: 200 });
+  page.windowEvent('click', { target: button });
+  return { page, video: page.video({ left: 100, top: 100 }) };
+};
+
+test('opening a post with its comments button does not start the video', async () => {
+  const { page, video } = openPostWith('Comment');
+  await assert.rejects(video.play(), { name: 'NotAllowedError' });
+  page.windowEvent('pointerdown', { clientX: 200, clientY: 200 });
+  await video.play();
+  assert.equal(video.paused, false);
+});
+
+test('opening a post with another button still starts the video', async () => {
+  const { video } = openPostWith('Expand');
+  await video.play();
+  assert.equal(video.paused, false);
 });

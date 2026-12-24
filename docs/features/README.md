@@ -22,6 +22,7 @@ Each file lists everything the extension is supposed to do on one site.
 | Feed videos play in place when clicked | ✓ | ✓ | | |
 | Tabs never unloaded in the background | ✓ | ✓ | | |
 | Play/pause and loop buttons in the playback bar | | ✓ | | |
+| Comments button doesn't start the video | | ✓ | | |
 | Nothing in front of a paused video | | ✓ | | |
 | Nothing over full-size videos but the volume | | ✓ | | |
 | Whole video shown, not cropped | | ✓ | | |
