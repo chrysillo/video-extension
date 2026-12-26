@@ -35,6 +35,10 @@
         "src/always-visible.js",
         "src/always-focused.js",
         "src/no-autoplay.js",
+        "src/facebook/reels.js",
+        "src/facebook/single-reel.js",
+        "src/facebook/reels-in-new-tab.js",
+        "src/facebook/play-in-new-tab.js",
         "src/inline-playback.js"
       ],
       "run_at": "document_start",
