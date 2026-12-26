@@ -96,3 +96,68 @@ test('starting a video pauses the one playing, even if page pauses are ignored',
   assert.equal(second.paused, true);
   assert.equal(first.paused, false);
 });
+
+const withKeys = () => createPage().load(
+  ...INSTAGRAM_CORE, 'src/instagram/video-keys.js', 'src/instagram/space-to-pause.js', 'src/instagram/number-keys.js',
+);
+
+// Presses a key and says whether it was kept from the site.
+const press = (page, key, init = {}) => {
+  let kept = false;
+  page.dispatch('keydown', {
+    key, target: page.body, preventDefault() {}, stopImmediatePropagation() { kept = true; }, ...init,
+  });
+  return kept;
+};
+
+test('number keys jump to that many tenths of the video', () => {
+  const page = withKeys();
+  const video = page.video();
+  video.duration = 60;
+  for (const [key, time] of [['1', 6], ['2', 12], ['5', 30], ['9', 54], ['0', 0]]) {
+    assert.equal(press(page, key), true);
+    assert.equal(video.currentTime, time, key);
+    assert.equal(video.paused, true);
+  }
+});
+
+test('a playing video keeps playing when a number key moves it', () => {
+  const page = withKeys();
+  const [other, playing] = [page.video({ width: 900 }), page.video()];
+  page.api.togglePlayback(playing);
+  press(page, '5');
+  assert.equal(playing.currentTime, 5);
+  assert.equal(playing.paused, false);
+  assert.equal(other.currentTime, 0);
+});
+
+test('number keys are left alone in text boxes, with Ctrl, Cmd or Alt, and with no video on screen', () => {
+  const page = withKeys();
+  assert.equal(press(page, '5'), false);
+  const video = page.video();
+  const box = page.child(page.body);
+  box.closest = () => box;
+  for (const init of [{ target: box }, { ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+    assert.equal(press(page, '5', init), false);
+  }
+  assert.equal(video.currentTime, 0);
+});
+
+test('a number key does nothing to a video that has not loaded', () => {
+  const page = withKeys();
+  const video = page.video();
+  video.duration = NaN;
+  press(page, '5');
+  assert.equal(video.currentTime, 0);
+});
+
+test('the space bar plays and pauses, once per press', () => {
+  const page = withKeys();
+  const video = page.video();
+  press(page, ' ');
+  assert.equal(video.paused, false);
+  press(page, ' ', { repeat: true });
+  assert.equal(video.paused, false);
+  press(page, ' ');
+  assert.equal(video.paused, true);
+});

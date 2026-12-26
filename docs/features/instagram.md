@@ -101,6 +101,15 @@ Reels and opened posts (`/reel/`, `/reels/`, `/p/`, `/tv/`), including the viewe
 - A focused button or link (Like, Follow) doesn't get the space bar: pausing the video comes first.
 - Holding the space bar toggles only once.
 
+## Number keys jump through the video
+
+- 0 goes to the start of the video, 1 to 10% in, 2 to 20%, and so on up to 9 for 90%.
+- A playing video keeps playing from there, and a paused one stays paused.
+- The number pad works too.
+- The target video is picked the same way as for the space bar.
+- Typing numbers in a text box is left alone, as are Ctrl, Cmd and Alt combinations.
+- If no video is visible, the keys work as normal.
+
 ## Double-click doesn't like
 
 - Double-clicking a post's photo or video doesn't like the post.

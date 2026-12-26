@@ -52,6 +52,7 @@ const NVL_SITES = [
       { id: 'hide-play-button', label: 'Nothing in front of a paused video', inPopup: true },
       { id: 'clean-viewer', label: 'Nothing over full-size videos but volume', inPopup: true },
       { id: 'space-to-pause', label: 'Space bar plays and pauses' },
+      { id: 'number-keys', label: 'Number keys jump through the video' },
       { id: 'whole-video', label: 'Whole video shown, not cropped' },
       { id: 'no-image-cover', label: 'Nothing over photos', inPopup: true },
       { id: 'no-double-click-like', label: "Double-click doesn't like" },
@@ -106,7 +107,9 @@ const NVL_SITES = [
       ['src/instagram/no-suggested.js', 'no-suggested'],
       ['src/instagram/no-footer.js', 'no-footer'],
       ['src/instagram/header-on-hover.js', 'header-on-hover'],
+      ['src/instagram/video-keys.js', null],
       ['src/instagram/space-to-pause.js', 'space-to-pause'],
+      ['src/instagram/number-keys.js', 'number-keys'],
     ],
   },
   {
