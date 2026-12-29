@@ -20,6 +20,7 @@ Each file lists everything the extension is supposed to do on one site.
 | Tab always seems visible | ✓ | ✓ | | |
 | Window always seems focused | ✓ | ✓ | | |
 | Feed videos play in place when clicked | ✓ | ✓ | | |
+| Videos in an opened post play in place when clicked | ✓ | | | |
 | Only the opened reel is shown | ✓ | | | |
 | Reels open in a new tab | ✓ | | | |
 | Reels in a new tab play with sound | ✓ | | | |
@@ -42,7 +43,7 @@ Each file lists everything the extension is supposed to do on one site.
 
 ## Tests
 
-Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing, like-count matching, Instagram's space bar and number keys, and Facebook's single reel, reel links and reels that play in a new tab. They also read `src/features.js` and check, with every feature on, every feature off and each feature off on its own, that every name a script takes from `NoVideoLoop` comes from a script loaded before it, and that no script adds a global of its own.
+Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing, like-count matching, Instagram's space bar and number keys, and Facebook's single reel, reel links, reels that play in a new tab and videos that play in place. They also read `src/features.js` and check, with every feature on, every feature off and each feature off on its own, that every name a script takes from `NoVideoLoop` comes from a script loaded before it, and that no script adds a global of its own.
 
 ## Shared helpers
 

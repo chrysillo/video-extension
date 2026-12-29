@@ -460,6 +460,9 @@ const NoVideoLoop = (() => {
     // The site's dialog that is being shown as a panel beside the page, if
     // any. The page behind it still works as if no dialog were open.
     sidePanel: null,
+    // Set by a site's own script: true for videos away from the home feed that
+    // a click should also play or pause in place.
+    playsInPlace: () => false,
     RESTART_MARGIN_SECONDS,
     togglePlayback,
     safely,

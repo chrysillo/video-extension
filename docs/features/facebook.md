@@ -29,6 +29,13 @@ Applies on `facebook.com` and all its subdomains. Also gets everything in [All s
 - Left-clicking a video plays or pauses it instead of opening the post.
 - Clicking a finished video (within 0.5 s of the end) starts it from the beginning.
 - The video's own small controls still work: mute, tags, the control bar, links and text boxes. A button counts as a control if it covers less than a quarter of the video.
+- Clicking or dragging the volume or progress slider doesn't play or pause the video, even if the drag ends over the picture.
+
+## Videos in an opened post play in place
+
+- When a post is open in a popup over the page, clicking its video plays or pauses it there instead of opening Facebook's full-size viewer.
+- The fullscreen button, volume and the video's other small controls still work, as in the feed.
+- Posts opened as a page of their own aren't affected.
 
 ## Only the opened reel is shown
 

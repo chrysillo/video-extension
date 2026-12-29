@@ -177,3 +177,75 @@ test('without permission for sound, a reel plays muted until the first press', a
   page.windowEvent('pointerup', {});
   assert.equal(video.muted, false);
 });
+
+// ---- Playing in place ------------------------------------------------------
+
+// A playing feed video with an overlay over it and a volume slider on that.
+const feedVideo = ({ path = '/', inPopup = false } = {}) => {
+  const page = openAt(path).load('src/core.js', 'src/facebook/popup-playback.js', 'src/inline-playback.js');
+  const player = page.child(page.body);
+  const video = page.video();
+  video.parentElement = player;
+  video.paused = false;
+  video.closest = () => (inPopup ? player : null);
+  player.querySelectorAll = () => [video];
+  const add = (parent, rect, isSlider) => Object.assign(page.child(parent), {
+    rect, matches: (selector) => isSlider && selector.includes('[role="slider"]'),
+  });
+  const overlay = add(player, { left: 0, top: 0, width: 400, height: 300 }, false);
+  const slider = add(overlay, { left: 350, top: 180, width: 20, height: 80 }, true);
+  const send = (type, target) => {
+    const { left, top } = target.rect;
+    const e = event({ target, clientX: left + 5, clientY: top + 5 });
+    page.dispatch(type, e);
+    return e;
+  };
+  return { video, overlay, slider, send };
+};
+
+test('clicking a feed video pauses it', () => {
+  const { video, overlay, send } = feedVideo();
+  send('pointerdown', overlay);
+  send('click', overlay);
+  assert.equal(video.paused, true);
+});
+
+test('clicking a video in an opened post pauses it, without Facebook hearing', () => {
+  const { video, overlay, send } = feedVideo({ path: '/natgeo/posts/123', inPopup: true });
+  send('pointerdown', overlay);
+  assert.equal(send('click', overlay).stopped, true);
+  assert.equal(video.paused, true);
+});
+
+test('a small button on a video in an opened post still works', () => {
+  const { video, slider: button, send } = feedVideo({ path: '/natgeo/posts/123', inPopup: true });
+  button.matches = () => false;
+  button.closest = () => button;
+  send('pointerdown', button);
+  assert.equal(send('click', button).stopped, false);
+  assert.equal(video.paused, false);
+});
+
+test('videos on other pages are left to Facebook', () => {
+  const { video, overlay, send } = feedVideo({ path: '/watch/' });
+  send('pointerdown', overlay);
+  assert.equal(send('click', overlay).stopped, false);
+  assert.equal(video.paused, false);
+});
+
+test('clicking the volume slider is left to the site', () => {
+  const { video, slider, send } = feedVideo();
+  send('pointerdown', slider);
+  assert.equal(send('click', slider).stopped, false);
+  assert.equal(video.paused, false);
+});
+
+test('dragging the volume slider and letting go over the picture does not pause', () => {
+  const { video, overlay, slider, send } = feedVideo();
+  send('pointerdown', slider);
+  assert.equal(send('click', overlay).stopped, true);
+  assert.equal(video.paused, false);
+  send('pointerdown', overlay);
+  send('click', overlay);
+  assert.equal(video.paused, true);
+});
