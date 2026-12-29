@@ -4,7 +4,7 @@
 const NoVideoLoop = (() => {
   'use strict';
 
-  // Features switched off in the popup, as "site:feature" keys. The
+  // Features switched off on the settings page, as "site:feature" keys. The
   // extension's settings bridge copies them into the site's localStorage,
   // where page scripts can read them straight away. Also put on <html> as
   // data-nvl-off, for the stylesheets.
@@ -305,6 +305,36 @@ const NoVideoLoop = (() => {
   // The speaker icon in a site's own mute or volume button.
   const AUDIO_ICON = 'svg[aria-label*="audio" i], svg[aria-label*="mute" i], svg[aria-label*="sound" i], svg[aria-label*="volume" i]';
 
+  // A clickable element covering less than this share of the video is
+  // treated as one of the player's own buttons and left alone.
+  const CONTROL_MAX_AREA_RATIO = 0.25;
+
+  const area = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width * r.height;
+  };
+
+  // Instagram's mute button is a plain div with no role. Spot it by the
+  // speaker icon inside it: a small element holding an audio icon. Volume
+  // and progress sliders are found the same way, as the click often lands on
+  // a plain div around the slider.
+  const ICON_OR_SLIDER = `${AUDIO_ICON}, [role="slider"], input[type="range"]`;
+
+  const isIconOrSlider = (target, video) => {
+    for (let el = target; el && !el.contains(video); el = el.parentElement) {
+      if (area(el) >= area(video) * CONTROL_MAX_AREA_RATIO) return false;
+      if (el.matches(ICON_OR_SLIDER) || el.querySelector(ICON_OR_SLIDER)) return true;
+    }
+    return false;
+  };
+
+  const isPlayerControl = (target, video) => {
+    if (isIconOrSlider(target, video)) return true;
+    const control = target.closest('button, [role="button"], a[href], input, textarea');
+    if (!control || control.contains(video)) return false;
+    return area(control) < area(video) * CONTROL_MAX_AREA_RATIO;
+  };
+
   // Remembers what `find(el)` gave for each element, so the page isn't
   // searched again on every pass. A miss is tried again, up to `tries` times
   // in all, in case the page wasn't ready yet.
@@ -472,6 +502,7 @@ const NoVideoLoop = (() => {
     markOwn,
     isOwn,
     AUDIO_ICON,
+    isPlayerControl,
     cachedLookup,
     onDomChange,
     onTick,

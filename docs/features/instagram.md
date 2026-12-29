@@ -35,7 +35,7 @@ These work the same way as on [Facebook](facebook.md):
 - The full-video button closes the panel's layout and shows the full viewer.
 - The panel is 320 to 420 px wide. Without room for it beside the post, Instagram's viewer opens as normal, as it does if the comments aren't found within 8 s.
 - Relies on Instagram's English labels.
-- Has a switch in the popup.
+- Has a switch on the settings page.
 
 ## Clicking the feed closes the comments
 
@@ -63,7 +63,7 @@ Reels and opened posts (`/reel/`, `/reels/`, `/p/`, `/tv/`), including the viewe
 - Clicking where something was hidden plays or pauses the video.
 - Only visibility changes, so the layout stays the same.
 - Close, back, next and volume are recognised by Instagram's English labels.
-- Has a switch in the popup.
+- Has a switch on the settings page.
 
 ## Play/pause button
 
@@ -80,6 +80,24 @@ Reels and opened posts (`/reel/`, `/reels/`, `/p/`, `/tv/`), including the viewe
 - Looping also stops when:
   - the player loads a different video into the same element (more than 3 s after the button was clicked);
   - the video doesn't start, or the site pauses it before it gets going.
+
+## Zoom
+
+- The magnifier button in the playback bar zooms to 2× in the middle of the video. Clicking it again shows the whole picture.
+- Pinching on a trackpad over a video, or Ctrl and the mouse wheel, zooms from 1× to 5× around the pointer instead of zooming the page.
+- Dragging a zoomed video moves around it, without playing or pausing it.
+- The video's box stays the same size, so the page's layout and the bar don't move.
+- The zoom goes when the player loads a different video.
+- Has a switch on the settings page. Pinching works with the playback bar switched off.
+
+## Download button
+
+- The down-arrow button in the playback bar saves the video, with sound, as `<account>_<post code>.mp4`, in the largest size Instagram offers as one file.
+- The file's address comes from Instagram's web API, using the signed-in session.
+- In a post with several videos, the one playing is told apart by its length. Two of the same length can't be, and the first is saved.
+- If it fails, an alert says why.
+- Stories aren't covered.
+- Has a switch on the settings page. Needs the playback bar.
 
 ## Copy link button
 
@@ -136,7 +154,7 @@ Reels and opened posts (`/reel/`, `/reels/`, `/p/`, `/tv/`), including the viewe
 
 ## Playback bar
 
-- Videos at least 200 px wide get a bar: the play/pause button, elapsed time, a seek bar, the length, a speed button, a full-video button and the loop button.
+- Videos at least 200 px wide get a bar: the play/pause button, elapsed time, a seek bar, the length, a speed button, a full-video button, and the zoom, download and loop buttons.
 - The bar sits over the bottom of the video (or of its visible part), 8 px in from the left and bottom edges, stopping 52 px short of the right edge so Instagram's volume button stays clear. It shows only while the pointer is over the video.
 - No space is added around the video, so posts keep their original height.
 - It hides on videos less than half visible, and on feed videos while Instagram's post viewer is open.
@@ -200,6 +218,13 @@ Used by the one-click features above; does nothing by itself.
 - Hidden as soon as Instagram adds it, before it's drawn.
 - Relies on Instagram's English labels.
 
+## No floating Messages button
+
+- The "Messages" button that floats in the bottom-right corner of wide windows is hidden.
+- The Messages link in the side menu still works, and chats opened from a profile still show.
+- Relies on Instagram's English label.
+- Has a switch on the settings page.
+
 ## Post header hidden until hover
 
 Feed posts whose header (avatar, name, time, audio, ⋯) Instagram lays over the photo or video.
@@ -208,4 +233,4 @@ Feed posts whose header (avatar, name, time, audio, ⋯) Instagram lays over the
 - The ✕ (Not interested) button stays visible all the time.
 - Only its visibility changes, so the page's layout and scrolling aren't affected.
 - Headers that sit above the media rather than over it are left alone.
-- Has a switch in the popup.
+- Has a switch on the settings page.

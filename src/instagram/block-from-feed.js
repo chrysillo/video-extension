@@ -7,11 +7,9 @@
   if (window.top !== window) return;
 
   const ITEM_MARK = 'data-nvl-block-item';
-  // Instagram's web client sends this app id with its own API calls.
-  const APP_ID = '936619743392459';
   const MENU_WAIT_MS = 4000;
 
-  const { usernameOfLink } = NoVideoLoop;
+  const { usernameOfLink, cookie, apiHeaders } = NoVideoLoop;
 
   // The account that posted: the first profile link in the post.
   const authorOf = (post) => {
@@ -21,16 +19,6 @@
     }
     return null;
   };
-
-  const cookie = (name) =>
-    document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? '';
-
-  const apiHeaders = () => ({
-    'X-IG-App-ID': APP_ID,
-    'X-CSRFToken': cookie('csrftoken'),
-    'X-IG-WWW-Claim': sessionStorage.getItem('www-claim-v2') || '0',
-    'X-Requested-With': 'XMLHttpRequest',
-  });
 
   // The account's numeric id from the data React rendered the post with.
   const userIdFromPost = (post, username) => {

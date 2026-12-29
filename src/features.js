@@ -1,8 +1,8 @@
 // Every feature the extension has, per site, and the files each one needs.
 // manifest.json loads all of it (test/manifest checks it matches). Features
-// with a popup switch check NoVideoLoop.isOn() and do nothing when off.
+// with a switch check NoVideoLoop.isOn() and do nothing when off.
 //
-// Only features marked inPopup get a switch; the rest are always on.
+// Only features marked inSettings get a switch; the rest are always on.
 //
 // A site's `files` are loaded in this order. A file with a feature id loads
 // only while that feature is on; a file with null is a shared helper and
@@ -54,26 +54,29 @@ const NVL_SITES = [
       { id: 'always-visible', label: 'Keep playing in background tabs' },
       { id: 'always-focused', label: 'Window always seems focused' },
       { id: 'keep-loaded', label: "Tabs aren't unloaded in the background" },
-      { id: 'comments-panel', label: 'Comments open beside the feed', inPopup: true },
+      { id: 'comments-panel', label: 'Comments open beside the feed', inSettings: true },
       { id: 'close-comments-outside', label: 'Clicking the feed closes the comments' },
-      { id: 'playback-bar', label: 'Playback bar with play and loop buttons', inPopup: true },
-      { id: 'copy-link-button', label: 'Copy link button on videos', inPopup: true },
-      { id: 'hide-play-button', label: 'Nothing in front of a paused video', inPopup: true },
-      { id: 'clean-viewer', label: 'Nothing over full-size videos but volume', inPopup: true },
+      { id: 'playback-bar', label: 'Playback bar with play and loop buttons', inSettings: true },
+      { id: 'video-zoom', label: 'Zoom into videos', inSettings: true },
+      { id: 'download-button', label: 'Download button on videos', inSettings: true },
+      { id: 'copy-link-button', label: 'Copy link button on videos', inSettings: true },
+      { id: 'hide-play-button', label: 'Nothing in front of a paused video', inSettings: true },
+      { id: 'clean-viewer', label: 'Nothing over full-size videos but volume', inSettings: true },
       { id: 'space-to-pause', label: 'Space bar plays and pauses' },
       { id: 'number-keys', label: 'Number keys jump through the video' },
       { id: 'whole-video', label: 'Whole video shown, not cropped' },
-      { id: 'no-image-cover', label: 'Nothing over photos', inPopup: true },
+      { id: 'no-image-cover', label: 'Nothing over photos', inSettings: true },
       { id: 'no-double-click-like', label: "Double-click doesn't like" },
       { id: 'no-likes-list', label: "Like count can't be clicked" },
       { id: 'no-profile-hover-card', label: 'No profile card on account names' },
-      { id: 'header-on-hover', label: 'Post header hidden until hover', inPopup: true },
-      { id: 'not-interested-button', label: '✕ button for Not interested', inPopup: true },
+      { id: 'header-on-hover', label: 'Post header hidden until hover', inSettings: true },
+      { id: 'not-interested-button', label: '✕ button for Not interested', inSettings: true },
       { id: 'block-from-feed', label: 'Block from a post’s ⋯ menu' },
-      { id: 'no-suggested', label: 'No "Suggested for you"', inPopup: true },
-      { id: 'no-footer', label: 'No footer links', inPopup: true },
-      { id: 'no-sidebar-expand', label: "Side menu doesn't expand on hover", inPopup: true },
-      { id: 'mobile-chrome', label: 'Narrow window: no top bar, tab bar or messages', inPopup: true },
+      { id: 'no-suggested', label: 'No "Suggested for you"', inSettings: true },
+      { id: 'no-footer', label: 'No footer links', inSettings: true },
+      { id: 'no-floating-messages', label: 'No floating Messages button', inSettings: true },
+      { id: 'no-sidebar-expand', label: "Side menu doesn't expand on hover", inSettings: true },
+      { id: 'mobile-chrome', label: 'Narrow window: no top bar, tab bar or messages', inSettings: true },
     ],
     files: [
       ['src/instagram/show-whole-video.css', 'whole-video'],
@@ -92,6 +95,7 @@ const NVL_SITES = [
       ['src/instagram/comments-button.js', null],
       ['src/instagram/no-comments-autoplay.js', 'no-comments-autoplay'],
       ['src/ui/geometry.js', null],
+      ['src/instagram/posts.js', null],
       ['src/ui/watch-videos.js', null],
       ['src/instagram/scroll-guard.js', null],
       ['src/instagram/comments-panel.js', 'comments-panel'],
@@ -101,6 +105,8 @@ const NVL_SITES = [
       ['src/instagram/clean-viewer.js', 'clean-viewer'],
       ['src/ui/playback-bar.js', 'playback-bar'],
       ['src/ui/play-pause-button.js', 'playback-bar'],
+      ['src/instagram/video-zoom.js', 'video-zoom'],
+      ['src/instagram/download-button.js', 'download-button'],
       ['src/ui/loop-button.js', 'playback-bar'],
       ['src/instagram/copy-link-button.js', 'copy-link-button'],
       ['src/inline-playback.js', 'inline-playback'],
@@ -115,6 +121,7 @@ const NVL_SITES = [
       ['src/instagram/no-sidebar-expand.js', 'no-sidebar-expand'],
       ['src/instagram/no-suggested.js', 'no-suggested'],
       ['src/instagram/no-footer.js', 'no-footer'],
+      ['src/instagram/no-floating-messages.js', 'no-floating-messages'],
       ['src/instagram/header-on-hover.js', 'header-on-hover'],
       ['src/instagram/video-keys.js', null],
       ['src/instagram/space-to-pause.js', 'space-to-pause'],

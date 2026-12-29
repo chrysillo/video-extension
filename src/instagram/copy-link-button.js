@@ -8,7 +8,7 @@
 
   if (window.top !== window) return;
 
-  const { watchVideos, visibleShare, isOnScreen, markOwn, findOpenDialog } = NoVideoLoop;
+  const { watchVideos, visibleShare, isOnScreen, markOwn, findOpenDialog, postUrl } = NoVideoLoop;
 
   const SIZE = 28;
   // The playback bar sits 8 px in from the video's bottom-left corner and is
@@ -65,14 +65,6 @@
       svg.append(path);
     }
     return svg;
-  };
-
-  // The post's own link (its date links to it in the feed), or the page's
-  // when the video isn't in a feed post (a post or Reel page, the viewer).
-  const postUrl = (video) => {
-    const post = video.closest('article');
-    const link = post?.querySelector('a[href*="/p/"], a[href*="/reel/"]');
-    return link ? new URL(link.getAttribute('href'), location.href).href : location.href;
   };
 
   const PRESS_EVENTS = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend'];

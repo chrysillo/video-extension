@@ -9,7 +9,7 @@ const SITE_URLS = [
 
 const SITE_PATTERN = /^https?:\/\/([^/]+\.)?(facebook|instagram)\.com\//;
 
-// Each site's "Tabs aren't unloaded" switch in the popup.
+// Each site's "Tabs aren't unloaded" switch.
 const keepLoadedOn = async (url) => {
   const site = url.match(SITE_PATTERN)?.[2];
   const { [NVL_DISABLED_KEY]: disabled = [] } = await chrome.storage.sync.get(NVL_DISABLED_KEY);

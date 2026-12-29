@@ -18,9 +18,9 @@ test('manifest.json loads every feature in src/features.js, in order', () => {
   });
 });
 
-test('every feature with a popup switch checks it', () => {
+test('every feature with a switch checks it', () => {
   for (const site of NVL_SITES) {
-    for (const feature of site.features.filter((f) => f.inPopup)) {
+    for (const feature of site.features.filter((f) => f.inSettings)) {
       const key = `${site.id}:${feature.id}`;
       const files = site.files.filter(([, id]) => id === feature.id).map(([file]) => file);
       for (const file of files) {
@@ -67,7 +67,7 @@ for (const entry of entries) {
 }
 
 test('every file the manifest and feature list name exists', () => {
-  const files = [manifest.background.service_worker, manifest.action.default_popup];
+  const files = [manifest.background.service_worker, manifest.action.default_popup, manifest.options_ui.page];
   for (const entry of entries) files.push(...(entry.js || []), ...(entry.css || []));
   for (const file of files) assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} is missing`);
 });

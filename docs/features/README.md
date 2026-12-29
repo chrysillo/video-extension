@@ -7,7 +7,7 @@ Each file lists everything the extension is supposed to do on one site.
 - [Instagram](instagram.md)
 - [YouTube](youtube.md)
 - [X (Twitter)](x.md)
-- [Browser (background and toolbar popup)](background.md)
+- [Browser (background, toolbar popup and settings page)](background.md)
 
 ## Which site gets what
 
@@ -26,6 +26,8 @@ Each file lists everything the extension is supposed to do on one site.
 | Reels in a new tab play with sound | ✓ | | | |
 | Tabs never unloaded in the background | ✓ | ✓ | | |
 | Play/pause and loop buttons in the playback bar | | ✓ | | |
+| Zoom into a video | | ✓ | | |
+| Download button on videos | | ✓ | | |
 | One video plays at a time | | ✓ | | |
 | Number keys jump through the video | | ✓ | | |
 | Comments button doesn't start the video | | ✓ | | |
@@ -40,10 +42,11 @@ Each file lists everything the extension is supposed to do on one site.
 | Block an account from a feed post's ⋯ menu | | ✓ | | |
 | No "Suggested for you" sections | | ✓ | | |
 | No footer links | | ✓ | | |
+| No floating Messages button | | ✓ | | |
 
 ## Tests
 
-Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing, like-count matching, Instagram's space bar and number keys, and Facebook's single reel, reel links, reels that play in a new tab and videos that play in place. They also read `src/features.js` and check, with every feature on, every feature off and each feature off on its own, that every name a script takes from `NoVideoLoop` comes from a script loaded before it, and that no script adds a global of its own.
+Run `node --test` from the repo root (Node 22 or newer, nothing to install). The tests load the scripts into a small stand-in page (`test/page.js`) and check the core rules (no autoplay, no looping, stop at the end, the loop button's loop), the visibility maths, Instagram profile-link parsing, like-count matching, Instagram's space bar and number keys, its zoom and which file a download picks, and Facebook's single reel, reel links, reels that play in a new tab and videos that play in place. They also read `src/features.js` and check, with every feature on, every feature off and each feature off on its own, that every name a script takes from `NoVideoLoop` comes from a script loaded before it, and that no script adds a global of its own.
 
 ## Shared helpers
 

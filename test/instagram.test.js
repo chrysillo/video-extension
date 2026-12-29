@@ -161,3 +161,43 @@ test('the space bar plays and pauses, once per press', () => {
   press(page, ' ');
   assert.equal(video.paused, true);
 });
+
+const downloads = () => createPage().load(
+  'src/core.js', 'src/instagram/posts.js', 'src/ui/geometry.js', 'src/instagram/download-button.js',
+).api;
+
+test('post addresses give the short code and numeric id', () => {
+  const { shortcodeOf, mediaIdOf } = downloads();
+  for (const path of ['/p/CAb-_1/', '/reel/CAb-_1/', '/reels/CAb-_1/', '/natgeo/p/CAb-_1/?img_index=2']) {
+    assert.equal(shortcodeOf(`https://www.instagram.com${path}`), 'CAb-_1', path);
+  }
+  assert.equal(shortcodeOf('https://www.instagram.com/'), null);
+  assert.equal(mediaIdOf('BA'), '64');
+  assert.equal(mediaIdOf('B_'), '127');
+  assert.equal(mediaIdOf('BAAAAAAAAAAextra'), String(64n ** 10n));
+});
+
+test('a download picks the largest file of the video playing', () => {
+  const { pickVideoFile } = downloads();
+  const media = (name, duration) => ({
+    video_duration: duration,
+    video_versions: [
+      { url: `${name}-small`, width: 480, height: 640 }, { url: `${name}-large`, width: 720, height: 960 },
+    ],
+  });
+  assert.equal(pickVideoFile(media('one', 5), 30), 'one-large');
+  const carousel = { carousel_media: [{}, media('first', 10), media('second', 20.2)] };
+  assert.equal(pickVideoFile(carousel, 20), 'second-large');
+  assert.equal(pickVideoFile(carousel, 40), null);
+  assert.equal(pickVideoFile({}, 5), null);
+  assert.equal(pickVideoFile(undefined, 5), null);
+});
+
+test('zooming keeps the point under the pointer in place and stays inside the picture', () => {
+  const { zoomAt } = createPage().load('src/core.js', 'src/ui/geometry.js', 'src/instagram/video-zoom.js').api;
+  const whole = { scale: 1, x: 0, y: 0 };
+  assert.deepEqual({ ...zoomAt(whole, 2, 0.5, 0.5) }, { scale: 2, x: 0.25, y: 0.25 });
+  assert.deepEqual({ ...zoomAt(whole, 2, 1, 0) }, { scale: 2, x: 0.5, y: 0 });
+  assert.deepEqual({ ...zoomAt({ scale: 2, x: 0.5, y: 0.5 }, 1, 0, 0) }, whole);
+  assert.equal(zoomAt(whole, 50, 0.5, 0.5).scale, 5);
+});

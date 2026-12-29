@@ -15,10 +15,16 @@
     </div>
   </header>
 
-  <div id="sites" class="sites"></div>
-  <p id="apply-hint" class="apply-hint" hidden>Refresh open pages to apply</p>
-
   <section class="options">
+    <div class="option">
+      <div class="option-text">
+        <span class="option-title">Settings</span>
+        <span class="option-hint">Switch features on and off</span>
+      </div>
+      <button id="settings" type="button" title="Open settings" aria-label="Open settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+      </button>
+    </div>
     <div class="option">
       <div class="option-text">
         <span class="option-title">Reload extension</span>
@@ -30,7 +36,6 @@
     </div>
   </section>
 
-  <script src="../features.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

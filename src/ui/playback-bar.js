@@ -147,8 +147,10 @@
       button.type = 'button';
       button.className = 'icon';
       button.addEventListener('click', () => {
-        control.onClick(video);
+        const done = control.onClick(video);
         update();
+        // One that takes a while returns a promise.
+        done?.finally(update);
       });
       let shownIcon = null;
       const refresh = () => {

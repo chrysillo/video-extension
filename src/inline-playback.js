@@ -4,11 +4,7 @@
 (() => {
   'use strict';
 
-  const { pointIsOver, togglePlayback, isOwn, AUDIO_ICON } = NoVideoLoop;
-
-  // A clickable element covering less than this share of the video is
-  // treated as one of the player's own buttons and left alone.
-  const CONTROL_MAX_AREA_RATIO = 0.25;
+  const { pointIsOver, togglePlayback, isOwn, isPlayerControl } = NoVideoLoop;
 
   // Instagram's feed is "/", Facebook's is "/" or "/home.php".
   const HOME_FEED_PATHS = ['/', '/home.php'];
@@ -32,32 +28,6 @@
   const inPlaceVideoAt = (e) => {
     const video = findVideoUnder(e.target, e.clientX, e.clientY);
     return video && (isHomeFeed() || NoVideoLoop.playsInPlace(video)) ? video : null;
-  };
-
-  const area = (el) => {
-    const r = el.getBoundingClientRect();
-    return r.width * r.height;
-  };
-
-  // Instagram's mute button is a plain div with no role. Spot it by the
-  // speaker icon inside it: a small element holding an audio icon. Volume
-  // and progress sliders are found the same way, as the click often lands on
-  // a plain div around the slider.
-  const ICON_OR_SLIDER = `${AUDIO_ICON}, [role="slider"], input[type="range"]`;
-
-  const isIconOrSlider = (target, video) => {
-    for (let el = target; el && !el.contains(video); el = el.parentElement) {
-      if (area(el) >= area(video) * CONTROL_MAX_AREA_RATIO) return false;
-      if (el.matches(ICON_OR_SLIDER) || el.querySelector(ICON_OR_SLIDER)) return true;
-    }
-    return false;
-  };
-
-  const isPlayerControl = (target, video) => {
-    if (isIconOrSlider(target, video)) return true;
-    const control = target.closest('button, [role="button"], a[href], input, textarea');
-    if (!control || control.contains(video)) return false;
-    return area(control) < area(video) * CONTROL_MAX_AREA_RATIO;
   };
 
   // Letting go of a dragged slider over the picture gives a click on the
